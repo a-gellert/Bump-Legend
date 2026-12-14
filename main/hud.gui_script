@@ -1,0 +1,1073 @@
+-- HUD built from code on the virtual canvas from game/view.lua. The render
+-- script uses the same canvas for its GUI pass, so a node at (vw/2, vh/2) is
+-- the screen centre on every device, portrait or landscape.
+--
+-- Two halves: the gym lobby (stat pills, target bar, chunky toy-style buttons,
+-- shop / eggs / rebirth windows, egg hatching, floating "+12" numbers) and the
+-- fight HUD (score, timing ring, banners, impact numbers, result).
+-- Buttons publish their rects in S.buttons; game.script hit-tests them.
+local S = require "game.state"
+local i18n = require "game.i18n"
+local L = require "game.league"
+local P = require "game.progress"
+local view = require "game.view"
+
+local INK = vmath.vector4(0.11, 0.08, 0.15, 1)
+local WHITE = vmath.vector4(1, 1, 1, 1)
+local CLEAR = vmath.vector4(1, 1, 1, 0)
+local CREAM = vmath.vector4(1, 0.96, 0.86, 1)
+local GOLD = vmath.vector4(1, 0.80, 0.28, 1)
+local GREEN = vmath.vector4(0.35, 0.95, 0.45, 1)
+local BLUE = vmath.vector4(0.35, 0.72, 1, 1)
+local CORAL = vmath.vector4(1, 0.42, 0.38, 1)
+local PILL = vmath.vector4(0.10, 0.08, 0.17, 0.82)
+local WINDOW = vmath.vector4(0.17, 0.14, 0.27, 1)
+local GREY = vmath.vector4(0.42, 0.40, 0.48, 1)
+
+local C_FIGHT = vmath.vector4(0.24, 0.80, 0.30, 1)
+local C_FIGHT_LOW = vmath.vector4(1.00, 0.55, 0.18, 1)
+local C_SHOP = vmath.vector4(0.25, 0.60, 1.00, 1)
+local C_PETS = vmath.vector4(0.86, 0.42, 1.00, 1)
+local C_REBIRTH = vmath.vector4(0.30, 0.82, 0.42, 1)
+local C_CLOSE = vmath.vector4(0.95, 0.30, 0.30, 1)
+local C_QUEST = vmath.vector4(1.00, 0.70, 0.18, 1)
+local C_AUTO_ON = vmath.vector4(0.24, 0.80, 0.30, 1)
+local C_AUTO_OFF = vmath.vector4(0.42, 0.40, 0.48, 1)
+local EGG_COLORS = {
+	vmath.vector4(0.30, 0.58, 0.98, 1),
+	vmath.vector4(1.00, 0.72, 0.18, 1),
+	vmath.vector4(0.55, 0.32, 0.95, 1),
+	vmath.vector4(0.20, 0.78, 0.80, 1),
+	vmath.vector4(0.85, 0.30, 0.35, 1),
+}
+local EGG_TINT = {
+	vmath.vector4(1, 0.97, 0.90, 1),
+	vmath.vector4(1, 0.86, 0.35, 1),
+	vmath.vector4(0.70, 0.55, 1, 1),
+	vmath.vector4(0.60, 1, 1, 1),
+	vmath.vector4(1, 0.55, 0.45, 1),
+}
+
+local function v3(x, y, z)
+	return vmath.vector3(x, y, z or 0)
+end
+
+local function rgb(c, a)
+	return vmath.vector4(c[1], c[2], c[3], a or 1)
+end
+
+local function darker(c, k)
+	return vmath.vector4(c.x * k, c.y * k, c.z * k, c.w)
+end
+
+local function group(parent, x, y)
+	local n = gui.new_box_node(v3(x or 0, y or 0), v3(1, 1))
+	gui.set_color(n, CLEAR)
+	if parent then
+		gui.set_parent(n, parent)
+	end
+	return n
+end
+
+local function box(parent, x, y, w, h, color, image)
+	local n = gui.new_box_node(v3(x, y), v3(w, h))
+	gui.set_color(n, color)
+	if image then
+		gui.set_texture(n, "ui")
+		gui.play_flipbook(n, image)
+		if image == "panel" then
+			gui.set_slice9(n, vmath.vector4(18, 18, 18, 18))
+		end
+	end
+	if parent then
+		gui.set_parent(n, parent)
+	end
+	return n
+end
+
+local function label(parent, str, x, y, font, scale, color)
+	local n = gui.new_text_node(v3(x, y), str)
+	gui.set_font(n, font or "main")
+	gui.set_scale(n, vmath.vector3(scale or 1))
+	gui.set_color(n, color or WHITE)
+	gui.set_outline(n, INK)
+	gui.set_shadow(n, vmath.vector4(0, 0, 0, 0.45))
+	if parent then
+		gui.set_parent(n, parent)
+	end
+	return n
+end
+
+local function set(n, text)
+	if n and gui.get_text(n) ~= text then
+		gui.set_text(n, text)
+	end
+end
+
+local function alpha(n, a)
+	gui.set_alpha(n, a)
+	gui.set_enabled(n, a > 0.01)
+end
+
+local function show(n, on)
+	gui.set_enabled(n, on)
+end
+
+-- A label that shrinks to stay inside maxw canvas units.
+local function fitted(parent, x, y, font, scale, maxw, color)
+	return { n = label(parent, "", x, y, font, scale, color), s = scale, w = maxw }
+end
+
+local function fit(f, text)
+	if f.text == text then
+		return
+	end
+	f.text = text
+	gui.set_text(f.n, text)
+	local m = resource.get_text_metrics(gui.get_font_resource(gui.get_font(f.n)), text)
+	local s = f.s
+	if m.width * s > f.w and m.width > 0 then
+		s = f.w / m.width
+	end
+	f.cur = s
+	gui.set_scale(f.n, v3(s, s, 1))
+end
+
+-- Chunky toy button: dark outline, darker base showing under the face, a
+-- shine strip on top. Registers its rect for game.script under `name`.
+local function button(self, parent, name, x, y, w, h, color)
+	local g = group(parent, x, y)
+	box(g, 0, -3, w + 12, h + 16, INK, "panel")
+	local base = box(g, 0, -5, w, h, darker(color, 0.6), "panel")
+	local face = box(g, 0, 2, w, h - 8, color, "panel")
+	local sh = math.min(28, math.max(18, h * 0.22))
+	box(g, 0, h / 2 - sh / 2 - 6, w - 20, sh, vmath.vector4(1, 1, 1, 0.22), "panel")
+	local b = { g = g, face = face, base = base, name = name, color = color }
+	self.btns[name] = b
+	S.buttons[name] = { x = self.vw / 2 + x, y = self.vh / 2 + y, w = w + 12, h = h + 16, shown = false }
+	return b
+end
+
+local function button_color(b, color)
+	if b.color ~= color then
+		b.color = color
+		gui.set_color(b.face, color)
+		gui.set_color(b.base, darker(color, 0.6))
+	end
+end
+
+-- Stat pill: icon overlapping the left edge, number in white.
+local function pill(parent, x, y, w, icon, scale)
+	local g = group(parent, x, y)
+	box(g, 0, 0, w + 8, 64, INK, "panel")
+	box(g, 0, 0, w, 56, PILL, "panel")
+	box(g, -w / 2 + 6, 0, 76, 76, WHITE, icon)
+	local f = fitted(g, -w / 2 + 52, 0, "big", scale or 0.52, w - 70, WHITE)
+	gui.set_pivot(f.n, gui.PIVOT_W)
+	return { g = g, f = f }
+end
+
+-- Progress bar with a label on top of it.
+local function bar(parent, x, y, w, h, color)
+	local g = group(parent, x, y)
+	box(g, 0, 0, w + 8, h + 8, INK, "panel")
+	box(g, 0, 0, w, h, vmath.vector4(0.22, 0.20, 0.30, 1), "panel")
+	local fill = box(g, -w / 2, 0, w, h, color, "panel")
+	gui.set_pivot(fill, gui.PIVOT_W)
+	local f = fitted(g, 0, 2, "big", 0.36, w - 20, WHITE)
+	return { g = g, fill = fill, w = w, h = h, f = f }
+end
+
+local function bar_set(b, k, color)
+	k = math.max(0, math.min(1, k))
+	-- the 9-slice panel needs at least its two corners
+	gui.set_size(b.fill, v3(math.max(b.h, b.w * k), b.h, 0))
+	gui.set_enabled(b.fill, k > 0.005)
+	if color then
+		gui.set_color(b.fill, color)
+	end
+end
+
+-- ---------------------------------------------------------------- build: fight
+local function build_fight(self, r)
+	local vw, vh = self.vw, self.vh
+	local portrait = self.portrait
+	self.fight = group(r)
+	local f = self.fight
+	self.top = box(f, 0, vh / 2 - (portrait and 66 or 54), vw, 120, vmath.vector4(0.05, 0.03, 0.09, 0.42))
+	self.clash_lbl = label(f, "", 0, vh / 2 - (portrait and 56 or 44), "big", portrait and 0.36 or 0.32, CREAM)
+	self.score_lbl = label(f, "0 : 0", 0, vh / 2 - (portrait and 104 or 86), "big", portrait and 0.78 or 0.66, WHITE)
+	self.coins_lbl = label(f, "", vw / 2 - (portrait and 18 or 30), vh / 2 - (portrait and 50 or 44), "big", portrait and 0.32 or 0.32, GOLD)
+	gui.set_pivot(self.coins_lbl, gui.PIVOT_E)
+	local name_y = vh / 2 - (portrait and 104 or 86)
+	local name_x = portrait and 205 or 250
+	self.you_lbl = fitted(f, -name_x, name_y, "big", portrait and 0.38 or 0.36, portrait and 220 or 320, BLUE)
+	self.foe_lbl = fitted(f, name_x, name_y, "big", portrait and 0.38 or 0.36, portrait and 220 or 320, CORAL)
+
+	-- timing ring
+	local ry = portrait and -vh * 0.06 or -vh * 0.04
+	self.ring_root = group(r, 0, ry)
+	self.ring_glow = box(self.ring_root, 0, 0, 190, 190, vmath.vector4(1, 1, 1, 0.10), "glow")
+	self.ring = box(self.ring_root, 0, 0, 190, 190, GOLD, "ring")
+	self.ring_dot = box(self.ring_root, 0, 0, 58, 58, vmath.vector4(1, 1, 1, 0.9), "circle")
+	self.ring_lbl = label(self.ring_root, i18n.t("ring_tap"), 0, -128, "big", 0.4, WHITE)
+	alpha(self.ring_root, 0)
+	self.tap_lbl = label(r, "", 0, ry + 150, "big", 0.7, WHITE)
+	alpha(self.tap_lbl, 0)
+
+	-- the hit: km/h number with a tag above it, and the ring-out stamp
+	local iy = portrait and -vh * 0.17 or -vh * 0.22
+	self.impact_scale = portrait and 0.95 or 1.05
+	self.impact_lbl = label(r, "", 0, iy, "big", self.impact_scale, GOLD)
+	self.impact_tag = label(r, "", 0, iy + (portrait and 70 or 74), "big", 0.5, WHITE)
+	self.ringout_scale = portrait and 0.85 or 0.95
+	self.ringout_lbl = label(r, "", 0, iy - (portrait and 110 or 104), "big", self.ringout_scale, CORAL)
+	gui.set_euler(self.ringout_lbl, v3(0, 0, 6))
+	alpha(self.impact_lbl, 0)
+	alpha(self.impact_tag, 0)
+	alpha(self.ringout_lbl, 0)
+	self.impact_id = S.impact and S.impact.id
+	self.ringout_id = S.ringout and S.ringout.id
+
+	self.hint = label(r, "", 0, -vh / 2 + (portrait and 70 or 54), "big", 0.34, CREAM)
+	gui.set_line_break(self.hint, true)
+	gui.set_size(self.hint, v3((vw - 60) / 0.34, 200))
+
+	-- result screen
+	self.result = group(r)
+	local g = self.result
+	box(g, 0, 0, vw, vh, vmath.vector4(0.04, 0.02, 0.08, 0.6))
+	local rscale = portrait and 0.62 or 0.84
+	self.result_title = label(g, "", 0, vh * 0.1, "big", rscale, GOLD)
+	gui.set_line_break(self.result_title, true)
+	gui.set_size(self.result_title, v3(vw * 0.88 / rscale, 260))
+	self.result_score = label(g, "", 0, vh * 0.1 - (portrait and 100 or 96), "big", portrait and 1.1 or 0.95, WHITE)
+	self.result_gain = label(g, "", 0, vh * 0.1 - (portrait and 186 or 172), "big", 0.6, GOLD)
+	self.result_next = fitted(g, 0, vh * 0.1 - (portrait and 246 or 228), "big", 0.4, vw - 60, CREAM)
+	self.result_best = fitted(g, 0, vh * 0.1 - (portrait and 296 or 274), "big", 0.36, vw - 60, GOLD)
+	self.result_hint = label(g, i18n.t("rematch"), 0, -vh * (portrait and 0.22 or 0.27), "big", portrait and 0.62 or 0.56, WHITE)
+	show(g, false)
+end
+
+-- ---------------------------------------------------------------- build: lobby
+local function build_lobby(self, r)
+	local vw, vh = self.vw, self.vh
+	local portrait = self.portrait
+	self.lobby = group(r)
+	local g = self.lobby
+
+	-- title, stat pills, target bar
+	local top = vh / 2
+	self.title = label(g, i18n.t("title"), 0, top - 50, "big", 0.62, GOLD)
+	local pw = portrait and 300 or 290
+	if portrait then
+		self.p_str = pill(g, -pw / 2 - 14, top - 130, pw, "ic_bolt", 0.55)
+		self.p_coin = pill(g, pw / 2 + 14, top - 130, pw, "ic_coin", 0.55)
+	else
+		self.p_str = pill(g, -vw / 2 + 40 + pw / 2, top - 52, pw, "ic_bolt", 0.55)
+		self.p_coin = pill(g, -vw / 2 + 40 + pw / 2, top - 132, pw, "ic_coin", 0.55)
+	end
+	local by = portrait and top - 236 or top - 140
+	local bw = portrait and vw - 120 or 600
+	self.rival_line = fitted(g, 0, by + 46, "big", 0.4, bw, WHITE)
+	self.target = bar(g, 0, by, bw, 40, GREEN)
+
+	-- side buttons: shop, pets, rebirth
+	local sx = -vw / 2 + (portrait and 82 or 100)
+	local s = portrait and 116 or 120
+	local ys = portrait and { 262, 87, -88, -263 } or { 170, 5, -160, -325 }
+	self.side = {}
+	for i, def in ipairs({ { "shop", C_SHOP, "ic_gear" }, { "pets", C_PETS, "ic_pet" }, { "quests", C_QUEST, "ic_quest" }, { "rebirth", C_REBIRTH, "ic_rebirth" } }) do
+		local b = button(self, g, def[1], sx, ys[i], s, s, def[2])
+		box(b.g, 0, 6, s * 0.72, s * 0.72, WHITE, def[3])
+		local cap = fitted(b.g, 0, -s / 2 - 24, "big", 0.3, s + 40, WHITE)
+		fit(cap, i18n.t(def[1]))
+		local badge = group(b.g, s / 2 - 6, s / 2 - 6)
+		box(badge, 0, 0, 44, 44, INK, "circle")
+		box(badge, 0, 0, 36, 36, vmath.vector4(1, 0.22, 0.25, 1), "circle")
+		label(badge, "!", 0, 2, "big", 0.42, WHITE)
+		gui.animate(badge, "scale", v3(1.18, 1.18, 1), gui.EASING_INOUTSINE, 0.45, 0, nil, gui.PLAYBACK_LOOP_PINGPONG)
+		b.badge = badge
+		self.side[def[1]] = b
+	end
+	-- multiplier tags on the pets and rebirth buttons
+	self.pets_tag = fitted(self.side.pets.g, 0, -s / 2 + 4, "big", 0.4, s, GOLD)
+	self.rb_tag = fitted(self.side.rebirth.g, 0, -s / 2 + 4, "big", 0.4, s, GOLD)
+
+	-- fight button
+	local fw, fh = portrait and 520 or 500, portrait and 128 or 112
+	local fy = -vh / 2 + (portrait and 150 or 96)
+	self.fight_btn = button(self, g, "fight", portrait and 40 or 0, fy, fw, fh, C_FIGHT)
+	box(self.fight_btn.g, -fw / 2 + 58, 0, 96, 96, WHITE, "ic_fight")
+	self.fight_lbl = label(self.fight_btn.g, i18n.t("fight"), 20, 16, "big", portrait and 0.78 or 0.7, WHITE)
+	self.fight_sub = fitted(self.fight_btn.g, 20, -32, "big", 0.34, fw - 150, CREAM)
+
+	-- auto-training switch on the right edge (opens at rival 4)
+	local as = portrait and 112 or 116
+	self.auto_btn = button(self, g, "auto", vw / 2 - (portrait and 74 or 100), portrait and -263 or -160, as, as, C_AUTO_OFF)
+	box(self.auto_btn.g, 0, 18, as * 0.5, as * 0.5, WHITE, "ic_bolt")
+	self.auto_lbl = fitted(self.auto_btn.g, 0, -22, "big", 0.36, as - 12, WHITE)
+	self.auto_cap = fitted(self.auto_btn.g, 0, -as / 2 - 24, "big", 0.3, as + 40, WHITE)
+	fit(self.auto_cap, i18n.t("auto"))
+
+	-- training hint and gain per tap
+	local hy = fy + fh / 2 + (portrait and 70 or 56)
+	local hs = portrait and 0.5 or 0.46
+	self.train_hint = label(g, i18n.t("train_hint"), 0, hy + (portrait and 44 or 40), "big", hs, WHITE)
+	self.per_tap = fitted(g, 0, hy, "big", 0.4, vw - 80, GOLD)
+	gui.animate(self.train_hint, "scale", v3(hs * 1.08, hs * 1.08, 1), gui.EASING_INOUTSINE, 0.6, 0, nil, gui.PLAYBACK_LOOP_PINGPONG)
+	-- combo counter over the hint
+	self.combo_s = portrait and 0.5 or 0.46
+	self.combo_lbl = label(g, "", 0, hy + (portrait and 44 or 40), "big", self.combo_s, GOLD)
+	show(self.combo_lbl, false)
+
+	-- toast above the training hint
+	self.toast_scale = 0.6
+	self.toast = label(r, "", 0, hy + (portrait and 110 or 100), "big", self.toast_scale, GOLD)
+	alpha(self.toast, 0)
+	self.toast_id = S.toast and S.toast.id
+
+	-- floating numbers
+	self.pops_root = group(r)
+	self.pops = {}
+	for i = 1, 20 do
+		local n = label(self.pops_root, "", 0, 0, "big", 0.6, GOLD)
+		show(n, false)
+		self.pops[i] = n
+	end
+	self.pop_next = 1
+end
+
+-- ---------------------------------------------------------------- build: windows
+local function build_windows(self, r)
+	local vw, vh = self.vw, self.vh
+	local portrait = self.portrait
+	local pw = portrait and math.min(vw - 36, 680) or 860
+	local ph = portrait and 780 or 620
+	local px, py = 0, portrait and 20 or -10
+	self.win = group(r)
+	local g = self.win
+	box(g, 0, 0, vw, vh, vmath.vector4(0.03, 0.02, 0.06, 0.55))
+	box(g, px, py - 6, pw + 16, ph + 22, INK, "panel")
+	box(g, px, py, pw, ph, WINDOW, "panel")
+	self.win_head = box(g, px, py + ph / 2 - 48, pw - 24, 76, C_SHOP, "panel")
+	self.win_title = fitted(g, px, py + ph / 2 - 46, "big", 0.62, pw - 200, WHITE)
+	local close = button(self, g, "close", px + pw / 2 - 30, py + ph / 2 - 30, 78, 78, C_CLOSE)
+	box(close.g, 0, 4, 56, 56, WHITE, "ic_close")
+	S.buttons.panel = { x = vw / 2 + px, y = vh / 2 + py, w = pw, h = ph, shown = false, area = true }
+	self.win_rect = S.buttons.panel
+	local inner = pw - 60
+	local buy_y = py - ph / 2 + 84
+
+	-- shop
+	self.w_shop = group(g)
+	local c = self.w_shop
+	box(c, px, py + ph * 0.25, portrait and 150 or 118, portrait and 150 or 118, WHITE, "ic_gear")
+	self.gear_now = fitted(c, px, py + ph * 0.11, "big", 0.4, inner, CREAM)
+	self.gear_now_v = fitted(c, px, py + ph * 0.05, "big", 0.5, inner, WHITE)
+	self.gear_next = fitted(c, px, py - ph * 0.05, "big", 0.4, inner, CREAM)
+	self.gear_next_v = fitted(c, px, py - ph * 0.11, "big", 0.62, inner, GREEN)
+	self.gear_total = fitted(c, px, py - ph * 0.2, "big", 0.36, inner, GOLD)
+	self.buy_btn = button(self, c, "buy", px, buy_y, pw - 140, 100, C_FIGHT)
+	self.buy_lbl = fitted(self.buy_btn.g, -30, 2, "big", 0.58, pw - 300, WHITE)
+	self.buy_coin = box(self.buy_btn.g, 0, 2, 58, 58, WHITE, "ic_coin")
+
+	-- pets
+	self.w_pets = group(g)
+	c = self.w_pets
+	local cw = (pw - 90) / 3
+	local ch = ph * 0.44
+	local cy = py + ph * 0.13
+	self.eggs = {}
+	for i = 1, 3 do
+		local x = px + (i - 2) * (cw + 18)
+		local b = button(self, c, "egg" .. i, x, cy, cw, ch, EGG_COLORS[i])
+		local es = math.min(cw * 0.62, 120)
+		local icon = box(b.g, 0, ch * 0.2, es, es, EGG_TINT[i], "ic_egg")
+		local name = fitted(b.g, 0, -ch * 0.08, "big", 0.42, cw - 16, WHITE)
+		local range = fitted(b.g, 0, -ch * 0.2, "big", 0.32, cw - 16, CREAM)
+		local price = fitted(b.g, 16, -ch * 0.36, "big", 0.42, cw - 64, GOLD)
+		box(b.g, -cw / 2 + 30, -ch * 0.36, 40, 40, WHITE, "ic_coin")
+		self.eggs[i] = { b = b, price = price, icon = icon, name = name, range = range }
+	end
+	local sy = py - ph * 0.15
+	self.slots = {}
+	for i = 1, 3 do
+		local x = px + (i - 2) * 150
+		local sg = group(c, x, sy)
+		box(sg, 0, 0, 112, 112, INK, "circle")
+		local ring = box(sg, 0, 0, 102, 102, GREY, "circle")
+		box(sg, 0, 0, 88, 88, WINDOW, "circle")
+		local icon = box(sg, 0, 2, 84, 84, WHITE, "ic_pet")
+		local q = label(sg, "?", 0, 2, "big", 0.6, GREY)
+		local bonus = fitted(sg, 0, -72, "big", 0.34, 140, GOLD)
+		self.slots[i] = { ring = ring, icon = icon, q = q, bonus = bonus }
+	end
+	self.pets_line = fitted(c, px, py - ph * 0.37, "big", 0.36, inner, CREAM)
+	self.pets_owned = fitted(c, px, py - ph * 0.435, "big", 0.3, inner, GREY)
+
+	-- quests: three rows, a claim button on each
+	self.w_q = group(g)
+	c = self.w_q
+	self.qrows = {}
+	local rh = portrait and 170 or 130
+	local top_y = py + ph / 2 - 160
+	local bwq = portrait and 190 or 220
+	for i = 1, 3 do
+		local y = top_y - (i - 1) * (rh + 16)
+		box(c, px, y, pw - 40, rh, vmath.vector4(0.11, 0.09, 0.19, 1), "panel")
+		local tx = px - (pw - 40) / 2 + 24
+		local tw = pw - 40 - bwq - 70
+		local text = fitted(c, tx, y + rh * 0.18, "big", 0.4, tw, WHITE)
+		gui.set_pivot(text.n, gui.PIVOT_W)
+		local qb = bar(c, tx + tw / 2, y - rh * 0.2, tw, 34, C_QUEST)
+		local cb = button(self, c, "q" .. i, px + (pw - 40) / 2 - bwq / 2 - 18, y, bwq, rh - 46, C_FIGHT)
+		local rl = fitted(cb.g, 16, 2, "big", 0.4, bwq - 64, WHITE)
+		box(cb.g, -bwq / 2 + 30, 2, 40, 40, WHITE, "ic_coin")
+		self.qrows[i] = { text = text, bar = qb, btn = cb, reward = rl }
+	end
+	self.q_hint = fitted(c, px, py - ph / 2 + 46, "big", 0.3, inner, GREY)
+
+	-- rebirth
+	self.w_rb = group(g)
+	c = self.w_rb
+	box(c, px, py + ph * 0.24, portrait and 130 or 108, portrait and 130 or 108, WHITE, "ic_rebirth")
+	self.rb_mult = fitted(c, px, py + ph * 0.09, "big", 0.9, inner, GOLD)
+	self.rb_what = fitted(c, px, py + ph * 0.01, "big", 0.38, inner, CREAM)
+	self.rb_need = fitted(c, px, py - ph * 0.08, "big", 0.4, inner, WHITE)
+	self.rb_bar = bar(c, px, py - ph * 0.15, inner - 40, 40, C_REBIRTH)
+	self.rb_keep = label(c, "", px, py - ph * 0.25, "big", 0.3, GREY)
+	gui.set_line_break(self.rb_keep, true)
+	gui.set_size(self.rb_keep, v3(inner / 0.3, 200))
+	self.rb_btn = button(self, c, "rb_do", px, buy_y, pw - 140, 100, C_REBIRTH)
+	self.rb_lbl = fitted(self.rb_btn.g, 0, 2, "big", 0.58, pw - 200, WHITE)
+	show(g, false)
+end
+
+local function build_hatch(self, r)
+	local vw, vh = self.vw, self.vh
+	self.hatch = group(r)
+	local g = self.hatch
+	box(g, 0, 0, vw, vh, vmath.vector4(0.03, 0.02, 0.06, 0.78))
+	local cy = self.portrait and 90 or 70
+	self.h_glow = box(g, 0, cy, 520, 520, WHITE, "glow")
+	self.h_star = box(g, 0, cy, 420, 420, vmath.vector4(1, 1, 1, 0.25), "star")
+	self.h_egg = box(g, 0, cy, 250, 250, WHITE, "ic_egg")
+	self.h_pet = box(g, 0, cy, 270, 270, WHITE, "ic_pet")
+	self.h_name = fitted(g, 0, cy - 200, "big", 0.8, vw - 60, WHITE)
+	self.h_rarity = fitted(g, 0, cy - 268, "big", 0.5, vw - 60, WHITE)
+	self.h_bonus = fitted(g, 0, cy - 322, "big", 0.45, vw - 60, GOLD)
+	self.h_hint = label(g, i18n.t("hatch_ok"), 0, -vh / 2 + (self.portrait and 140 or 80), "big", 0.5, CREAM)
+	show(g, false)
+	self.hatch_id = nil
+end
+
+local function build(self)
+	if self.root then
+		gui.delete_node(self.root)
+	end
+	local w, h = window.get_size()
+	local vw, vh, orient = view.virtual_size(w, h)
+	self.vw, self.vh, self.orient = vw, vh, orient
+	self.portrait = orient == view.PORTRAIT
+	self.win_w, self.win_h = w, h
+	self.lang = S.lang
+	-- new nodes are empty: let the per-frame code fill them again
+	self.result_id = nil
+	self.banner_id = nil
+	self.str_text = nil
+	self.fight_ready = nil
+	self.win_open = nil
+	self.btns = {}
+	S.buttons = {}
+
+	local r = group(nil, vw / 2, vh / 2)
+	self.root = r
+
+	build_fight(self, r)
+	build_lobby(self, r)
+
+	-- banner (shared: clash cards, rebirth)
+	local by = self.portrait and vh * 0.30 or vh * 0.14
+	self.banner = box(r, 0, by, vw, 180, vmath.vector4(0.05, 0.03, 0.09, 0.55), "glow")
+	local bscale = self.portrait and 0.62 or 0.78
+	self.banner_scale = bscale
+	self.banner_lbl = label(r, "", 0, by + (self.portrait and 14 or 10), "big", bscale, WHITE)
+	gui.set_line_break(self.banner_lbl, true)
+	gui.set_size(self.banner_lbl, v3(vw * 0.88 / bscale, 260))
+	self.banner_sub = label(r, "", 0, by - (self.portrait and 62 or 56), "big", self.portrait and 0.36 or 0.36, CREAM)
+	alpha(self.banner, 0)
+	alpha(self.banner_lbl, 0)
+	alpha(self.banner_sub, 0)
+
+	build_windows(self, r)
+	build_hatch(self, r)
+
+	-- white flash at the hit, over the scene and the HUD, under the pause
+	self.flash = box(r, 0, 0, vw, vh, WHITE)
+	alpha(self.flash, 0)
+	self.flash_id = S.flash and S.flash.id
+	self.press_id = S.press and S.press.id
+
+	-- pause overlay (boot.script pauses the game world)
+	self.pause = group(r)
+	box(self.pause, 0, 0, vw, vh, vmath.vector4(0.04, 0.02, 0.08, 0.6))
+	label(self.pause, i18n.t("paused"), 0, 30, "big", self.portrait and 0.9 or 1.0, WHITE)
+	label(self.pause, i18n.t("resume"), 0, -50, "main", 0.7, CREAM)
+	show(self.pause, false)
+
+	if sys.get_config_string("bump.debug", "") == "1" then
+		self.debug_lbl = label(r, "", -vw / 2 + 12, -vh / 2 + 10, "main", 0.46, GREEN)
+		gui.set_pivot(self.debug_lbl, gui.PIVOT_W)
+	end
+end
+
+-- ---------------------------------------------------------------- per frame: fight
+local function update_ring(self)
+	local ring = S.ring
+	local on = ring ~= nil and S.phase == "run"
+	alpha(self.ring_root, on and 1 or 0)
+	if not on then
+		return
+	end
+	local t = ring.t or 0
+	local start = ring.start or 0
+	local dur = ring.dur or 1
+	local p = math.max(0, math.min(1, (t - start) / dur))
+	local scale = 2.15 + (0.5 - 2.15) * p
+	gui.set_scale(self.ring, v3(scale, scale, 1))
+	gui.set_scale(self.ring_glow, v3(scale * 1.18, scale * 1.18, 1))
+	local d = math.abs(t - (ring.contact or 0))
+	local col = GOLD
+	if d <= 0.055 then
+		col = GREEN
+	elseif d <= 0.17 then
+		col = vmath.vector4(1, 0.95, 0.45, 1)
+	end
+	gui.set_color(self.ring, col)
+	gui.set_color(self.ring_glow, vmath.vector4(col.x, col.y, col.z, 0.14))
+	alpha(self.ring_dot, p < 0.82 and 0.85 or 0.25)
+end
+
+local function rival_color()
+	local c = L.rival(S.rival or 1).color
+	return vmath.vector4(c[1], c[2], c[3], 1)
+end
+
+local function update_named(self)
+	set(self.clash_lbl, S.clash > 0 and i18n.t("clash", S.clash) or "")
+	set(self.score_lbl, string.format("%d : %d", S.score[1] or 0, S.score[2] or 0))
+	set(self.coins_lbl, i18n.t("coins") .. "  " .. P.fmt(S.coins or 0))
+	fit(self.you_lbl, i18n.t("you") .. " " .. P.fmt(S.strength or 0))
+	fit(self.foe_lbl, (S.rival_name or "") .. " " .. P.fmt(S.rival_strength or 0))
+	gui.set_color(self.foe_lbl.n, rival_color())
+end
+
+local function update_tap(self)
+	-- only during the run: after the hit the banner names both timings
+	if S.phase == "run" and S.tap_tag and S.ring and (S.ring.t or 0) <= (S.tap_until or 0) then
+		set(self.tap_lbl, i18n.t(S.tap_tag))
+		gui.set_color(self.tap_lbl, (S.tap_tag == "perfect" or S.tap_tag == "good") and GREEN or CORAL)
+		alpha(self.tap_lbl, 1)
+	else
+		alpha(self.tap_lbl, 0)
+	end
+end
+
+local function update_banner(self)
+	local b = S.banner
+	if b and b.id ~= self.banner_id then
+		self.banner_id = b.id
+		set(self.banner_lbl, b.text or "")
+		gui.set_scale(self.banner_lbl, v3(self.banner_scale, self.banner_scale, 1))
+	end
+	if b then
+		set(self.banner_sub, b.sub or "")
+		local a = 1
+		if b.dur then
+			a = math.min(1, (b.dur - b.t + 0.2) * 4)
+		end
+		a = math.max(0, math.min(1, a))
+		alpha(self.banner, a * 0.9)
+		alpha(self.banner_lbl, a)
+		alpha(self.banner_sub, a)
+	else
+		alpha(self.banner, 0)
+		alpha(self.banner_lbl, 0)
+		alpha(self.banner_sub, 0)
+	end
+end
+
+local function update_result(self)
+	local visible = S.phase == "result" and S.result ~= nil
+	show(self.result, visible)
+	if not visible then
+		return
+	end
+	if self.result_id ~= S.result.id then
+		self.result_id = S.result.id
+		set(self.result_title, S.result.title or "")
+		set(self.result_score, S.result.sub or "")
+		local gain = S.result.gain or 0
+		set(self.result_gain, gain > 0 and ("+" .. P.fmt(gain) .. " " .. i18n.t("coins")) or "")
+		fit(self.result_next, S.result.next or "")
+		local best = S.result.best or 0
+		fit(self.result_best, S.result.advice or (best > 0 and i18n.t("best_hit", best)) or "")
+		gui.set_color(self.result_best.n, S.result.advice and CORAL or GOLD)
+		gui.set_scale(self.result_gain, v3(0.9, 0.9, 1))
+		gui.animate(self.result_gain, "scale", v3(0.6, 0.6, 1), gui.EASING_OUTBACK, 0.4)
+	end
+end
+
+-- One pop-in: big, settles with a bounce.
+local function pop(node, scale, from)
+	gui.cancel_animations(node, "scale")
+	gui.set_scale(node, v3(scale * from, scale * from, 1))
+	gui.animate(node, "scale", v3(scale, scale, 1), gui.EASING_OUTBACK, 0.32)
+end
+
+local function update_hit(self)
+	local f = S.flash
+	if f and f.id ~= self.flash_id then
+		self.flash_id = f.id
+		gui.cancel_animations(self.flash, "color.w")
+		gui.set_enabled(self.flash, true)
+		gui.set_alpha(self.flash, f.a or 0.4)
+		gui.animate(self.flash, "color.w", 0, gui.EASING_OUTQUAD, 0.28, 0, function()
+			gui.set_enabled(self.flash, false)
+		end)
+	end
+
+	local ko = S.phase == "ko"
+	local hit = S.impact
+	if hit and hit.id ~= self.impact_id then
+		self.impact_id = hit.id
+		set(self.impact_lbl, i18n.t("kmh", hit.kmh))
+		gui.set_color(self.impact_lbl, hit.mine and GOLD or CORAL)
+		local tag = hit.record and "record" or (hit.super and "super") or (hit.photo and "photo") or nil
+		set(self.impact_tag, tag and i18n.t(tag) or "")
+		gui.set_color(self.impact_tag, hit.record and GREEN or WHITE)
+		pop(self.impact_lbl, self.impact_scale, hit.super and 2.2 or 1.6)
+		pop(self.impact_tag, 0.5, 1.8)
+	end
+	alpha(self.impact_lbl, (ko and hit) and 1 or 0)
+	alpha(self.impact_tag, (ko and hit and gui.get_text(self.impact_tag) ~= "") and 1 or 0)
+
+	local out = S.ringout
+	if out and out.id ~= self.ringout_id then
+		self.ringout_id = out.id
+		local text = out.mine and i18n.t("ringout") or i18n.t("ringout_you")
+		if out.coins and out.coins > 0 then
+			text = text .. "  +" .. P.fmt(out.coins)
+		end
+		set(self.ringout_lbl, text)
+		gui.set_color(self.ringout_lbl, out.mine and GREEN or CORAL)
+		pop(self.ringout_lbl, self.ringout_scale, 2.4)
+		self.ringout_live = true
+	end
+	if not ko then
+		self.ringout_live = false
+	end
+	alpha(self.ringout_lbl, self.ringout_live and 1 or 0)
+end
+
+-- ---------------------------------------------------------------- per frame: lobby
+local function update_pops(self)
+	local list = S.pops
+	if not list or #list == 0 then
+		return
+	end
+	for i = 1, #list do
+		local p = list[i]
+		local n = self.pops[self.pop_next]
+		self.pop_next = self.pop_next % #self.pops + 1
+		local x, y
+		if p.x then
+			x, y = p.x - self.vw / 2, p.y - self.vh / 2 + 30
+		else
+			x = (math.random() - 0.5) * 160
+			y = (self.portrait and 40 or 20) + math.random() * 80
+		end
+		x = x + (math.random() - 0.5) * 30
+		gui.cancel_animations(n, "position")
+		gui.cancel_animations(n, "scale")
+		gui.cancel_animations(n, "color.w")
+		gui.set_position(n, v3(x, y))
+		set(n, p.text)
+		local size = p.crit and 0.95 or (p.auto and 0.45 or 0.66)
+		gui.set_color(n, p.crit and CORAL or (p.auto and CREAM or GOLD))
+		gui.set_enabled(n, true)
+		gui.set_scale(n, v3(0.3, 0.3, 1))
+		gui.set_euler(n, v3(0, 0, (math.random() - 0.5) * (p.crit and 24 or 16)))
+		gui.animate(n, "scale", v3(size, size, 1), gui.EASING_OUTBACK, p.crit and 0.26 or 0.18)
+		gui.animate(n, "position", v3(x + (math.random() - 0.5) * 40, y + 150, 0), gui.EASING_OUTQUAD, 0.85)
+		gui.animate(n, "color.w", 0, gui.EASING_INQUAD, 0.4, 0.45, function()
+			gui.set_enabled(n, false)
+		end)
+	end
+	for i = #list, 1, -1 do
+		list[i] = nil
+	end
+end
+
+local function update_lobby(self, dt)
+	local on = S.phase == "title"
+	-- the egg window covers everything: hide the lobby under it
+	show(self.lobby, on and not S.hatch)
+	local free = on and not S.panel and not S.hatch
+	for _, name in ipairs({ "fight", "shop", "pets", "quests", "rebirth" }) do
+		S.buttons[name].shown = free
+	end
+	S.buttons.auto.shown = free and S.auto_open == true
+	if not on then
+		-- numbers queued by a tap that started a match: drop them
+		local list = S.pops
+		for i = #list, 1, -1 do
+			list[i] = nil
+		end
+		return
+	end
+
+	-- stat pills; the strength pill bumps as it grows
+	local str = P.fmt(S.strength or 0)
+	if self.str_text ~= str then
+		if self.str_text and (self.bump_t or 1) > 0.06 then
+			self.bump_t = 0
+			gui.cancel_animations(self.p_str.g, "scale")
+			gui.set_scale(self.p_str.g, v3(1.12, 1.12, 1))
+			gui.animate(self.p_str.g, "scale", v3(1, 1, 1), gui.EASING_OUTQUAD, 0.15)
+		end
+		self.str_text = str
+		fit(self.p_str.f, str)
+	end
+	self.bump_t = (self.bump_t or 1) + dt
+	fit(self.p_coin.f, P.fmt(S.coins or 0))
+
+	-- target: the next rival's strength
+	local r = L.rival(S.rival or 1)
+	local line = i18n.t("rival", r.slot, L.COUNT, S.rival_name or "")
+	if r.league > 1 then
+		local w = i18n.STR.en["world" .. r.league] and i18n.t("world" .. r.league) or i18n.t("league", r.league)
+		line = w .. "  ·  " .. line
+	end
+	fit(self.rival_line, line)
+	gui.set_color(self.rival_line.n, rival_color())
+	local need = S.rival_strength or 1
+	local ready = (S.strength or 0) >= need
+	bar_set(self.target, (S.strength or 0) / need, ready and GOLD or GREEN)
+	fit(self.target.f, ready and i18n.t("ready_fight") or i18n.t("target", str, P.fmt(need)))
+
+	-- fight button: green and pulsing when you are strong enough
+	button_color(self.fight_btn, ready and C_FIGHT or C_FIGHT_LOW)
+	fit(self.fight_sub, i18n.t("vs", S.rival_name or ""))
+	if ready ~= self.fight_ready then
+		self.fight_ready = ready
+		gui.cancel_animations(self.fight_btn.g, "scale")
+		gui.set_scale(self.fight_btn.g, v3(1, 1, 1))
+		if ready then
+			gui.animate(self.fight_btn.g, "scale", v3(1.06, 1.06, 1), gui.EASING_INOUTSINE, 0.5, 0, nil, gui.PLAYBACK_LOOP_PINGPONG)
+		end
+	end
+
+	fit(self.per_tap, i18n.t("per_tap", P.fmt1(S.gain or 1)))
+
+	-- combo: replaces the hint while you keep tapping fast
+	local combo = S.combo or 0
+	local showing = free and combo >= 3
+	show(self.combo_lbl, showing)
+	show(self.train_hint, free and not showing)
+	if showing and combo ~= self.combo_shown then
+		self.combo_shown = combo
+		set(self.combo_lbl, i18n.t("combo", combo, P.fmt1(P.combo_mult(combo))))
+		local k = math.min(1, combo / P.COMBO_MAX)
+		gui.set_color(self.combo_lbl, vmath.vector4(1, 0.85 - 0.45 * k, 0.3 - 0.2 * k, 1))
+		local sc = self.combo_s * (1 + 0.25 * k)
+		gui.set_scale(self.combo_lbl, v3(sc * 1.2, sc * 1.2, 1))
+		gui.animate(self.combo_lbl, "scale", v3(sc, sc, 1), gui.EASING_OUTQUAD, 0.12)
+	elseif not showing then
+		self.combo_shown = nil
+	end
+
+	-- auto switch
+	show(self.auto_btn.g, S.auto_open == true)
+	if S.auto_open then
+		button_color(self.auto_btn, S.auto and C_AUTO_ON or C_AUTO_OFF)
+		fit(self.auto_lbl, i18n.t(S.auto and "auto_on" or "auto_off"))
+	end
+
+	-- badges: something to buy
+	local nxt = P.GEAR[(S.gear or 1) + 1]
+	show(self.side.shop.badge, nxt ~= nil and (S.coins or 0) >= nxt.cost)
+	show(self.side.pets.badge, (S.coins or 0) >= P.EGGS[1].cost)
+	show(self.side.rebirth.badge, (S.strength or 0) >= P.rebirth_cost(S.rebirths or 0))
+	local claim = false
+	for _, q in ipairs(S.quests or {}) do
+		if q.have >= q.need then
+			claim = true
+		end
+	end
+	show(self.side.quests.badge, claim)
+	fit(self.pets_tag, "×" .. P.fmt1(S.pet_mult or 1))
+	fit(self.rb_tag, "×" .. P.rebirth_mult(S.rebirths or 0))
+	show(self.pets_tag.n, (S.pet_mult or 1) > 1)
+	show(self.rb_tag.n, (S.rebirths or 0) > 0)
+	update_pops(self)
+end
+
+local HEAD = { shop = C_SHOP, pets = C_PETS, rebirth = C_REBIRTH, quests = C_QUEST }
+local TITLE = { shop = "gear_title", pets = "pets_title", rebirth = "rb_title", quests = "q_title" }
+
+local function update_windows(self)
+	local panel = S.phase == "title" and not S.hatch and S.panel or nil
+	show(self.win, panel ~= nil)
+	self.win_rect.shown = panel ~= nil
+	S.buttons.close.shown = panel ~= nil
+	S.buttons.buy.shown = panel == "shop"
+	S.buttons.rb_do.shown = panel == "rebirth"
+	for i = 1, 3 do
+		S.buttons["egg" .. i].shown = panel == "pets"
+		S.buttons["q" .. i].shown = panel == "quests"
+	end
+	if not panel then
+		self.win_open = nil
+		return
+	end
+	if self.win_open ~= panel then
+		self.win_open = panel
+		gui.set_color(self.win_head, HEAD[panel])
+		fit(self.win_title, i18n.t(TITLE[panel]))
+		gui.set_scale(self.win, v3(0.9, 0.9, 1))
+		gui.animate(self.win, "scale", v3(1, 1, 1), gui.EASING_OUTBACK, 0.22)
+	end
+	show(self.w_shop, panel == "shop")
+	show(self.w_pets, panel == "pets")
+	show(self.w_rb, panel == "rebirth")
+	show(self.w_q, panel == "quests")
+	local coins = S.coins or 0
+
+	if panel == "shop" then
+		local tier = S.gear or 1
+		local cur = P.gear(tier)
+		local nxt = P.GEAR[tier + 1]
+		fit(self.gear_now, i18n.t("gear_now", i18n.t("g" .. tier)))
+		fit(self.gear_now_v, i18n.t("gear_gain", P.fmt(cur.value)))
+		fit(self.gear_total, i18n.t("tap_total", P.fmt1(S.gain or 1)))
+		show(self.gear_next.n, nxt ~= nil)
+		show(self.gear_next_v.n, nxt ~= nil)
+		if nxt then
+			fit(self.gear_next, i18n.t("gear_next", i18n.t("g" .. (tier + 1))))
+			fit(self.gear_next_v, i18n.t("gear_gain", P.fmt(nxt.value)))
+			fit(self.buy_lbl, i18n.t("buy") .. "  " .. P.fmt(nxt.cost))
+			button_color(self.buy_btn, coins >= nxt.cost and C_FIGHT or GREY)
+			show(self.buy_coin, true)
+			-- the coin icon sits right after the text
+			local m = resource.get_text_metrics(gui.get_font_resource("big"), self.buy_lbl.text)
+			gui.set_position(self.buy_coin, v3(-30 + m.width * (self.buy_lbl.cur or 0.58) / 2 + 38, 2, 0))
+		else
+			fit(self.buy_lbl, i18n.t("maxed"))
+			button_color(self.buy_btn, GREY)
+			show(self.buy_coin, false)
+		end
+	elseif panel == "pets" then
+		local base = P.egg_window(coins)
+		for i, e in ipairs(self.eggs) do
+			local k = base + i - 1
+			local cost = P.EGGS[k].cost
+			if e.k ~= k then
+				e.k = k
+				gui.set_color(e.icon, EGG_TINT[k])
+				fit(e.name, i18n.t("egg" .. k))
+				local lo, hi
+				for _, pet in ipairs(P.PETS) do
+					if pet.egg == k then
+						lo = lo and math.min(lo, pet.bonus) or pet.bonus
+						hi = hi and math.max(hi, pet.bonus) or pet.bonus
+					end
+				end
+				fit(e.range, i18n.t("egg_range", math.floor(lo * 100 + 0.5), math.floor(hi * 100 + 0.5)))
+			end
+			fit(e.price, P.fmt(cost))
+			button_color(e.b, coins >= cost and EGG_COLORS[k] or GREY)
+		end
+		local eq = P.equipped(S.pets)
+		for i, sl in ipairs(self.slots) do
+			local def = eq[i] and P.pet(eq[i])
+			show(sl.icon, def ~= nil)
+			show(sl.q, def == nil)
+			if def then
+				gui.set_color(sl.icon, rgb(def.color))
+				gui.set_color(sl.ring, rgb(P.RARITY_COLOR[def.rarity]))
+				fit(sl.bonus, "+" .. math.floor(def.bonus * 100 + 0.5) .. "%")
+			else
+				gui.set_color(sl.ring, GREY)
+				fit(sl.bonus, "")
+			end
+		end
+		fit(self.pets_line, i18n.t("equipped", P.fmt1(S.pet_mult or 1)))
+		fit(self.pets_owned, i18n.t("owned", P.pet_count(S.pets)))
+	elseif panel == "quests" then
+		for i, row in ipairs(self.qrows) do
+			local q = S.quests and S.quests[i]
+			if q then
+				local key = "q_" .. q.kind
+				fit(row.text, i18n.t(key, q.need))
+				local done = q.have >= q.need
+				bar_set(row.bar, q.have / q.need, done and GOLD or C_QUEST)
+				fit(row.bar.f, done and i18n.t("q_claim") or i18n.t("target", P.fmt(q.have), P.fmt(q.need)))
+				fit(row.reward, "+" .. P.fmt(q.reward))
+				button_color(row.btn, done and C_FIGHT or GREY)
+			end
+		end
+		fit(self.q_hint, i18n.t("q_hint"))
+	else
+		local rb = S.rebirths or 0
+		local cost = P.rebirth_cost(rb)
+		local have = S.strength or 0
+		fit(self.rb_mult, i18n.t("rb_mult", P.rebirth_mult(rb), P.rebirth_mult(rb + 1)))
+		fit(self.rb_what, i18n.t("rb_what"))
+		fit(self.rb_need, i18n.t("rb_need", P.fmt(cost)))
+		bar_set(self.rb_bar, have / cost, have >= cost and GOLD or C_REBIRTH)
+		fit(self.rb_bar.f, i18n.t("target", P.fmt(have), P.fmt(cost)))
+		set(self.rb_keep, i18n.t("rb_keep"))
+		fit(self.rb_lbl, i18n.t("rb_do"))
+		button_color(self.rb_btn, have >= cost and C_REBIRTH or GREY)
+	end
+end
+
+local function update_hatch(self, dt)
+	local h = S.phase == "title" and S.hatch or nil
+	show(self.hatch, h ~= nil)
+	if not h then
+		self.hatch_id = nil
+		return
+	end
+	local def = P.pet(h.pet)
+	if h.id ~= self.hatch_id then
+		-- a new egg: wobble, crack at t = 1, the pet pops out
+		self.hatch_id = h.id
+		self.hatch_t = 0
+		self.revealed = false
+		show(self.h_egg, true)
+		show(self.h_pet, false)
+		show(self.h_glow, false)
+		show(self.h_star, false)
+		show(self.h_name.n, false)
+		show(self.h_rarity.n, false)
+		show(self.h_bonus.n, false)
+		show(self.h_hint, false)
+		gui.set_color(self.h_egg, EGG_TINT[h.egg] or WHITE)
+		gui.cancel_animations(self.h_egg, "euler.z")
+		gui.cancel_animations(self.h_egg, "scale")
+		gui.set_euler(self.h_egg, v3(0, 0, -10))
+		gui.animate(self.h_egg, "euler.z", 10, gui.EASING_INOUTSINE, 0.14, 0, nil, gui.PLAYBACK_LOOP_PINGPONG)
+		gui.set_scale(self.h_egg, v3(0.8, 0.8, 1))
+		gui.animate(self.h_egg, "scale", v3(1.15, 1.15, 1), gui.EASING_INQUAD, 1.0)
+	end
+	self.hatch_t = self.hatch_t + dt
+	if not self.revealed and self.hatch_t >= 1.0 then
+		self.revealed = true
+		gui.cancel_animations(self.h_egg, "euler.z")
+		show(self.h_egg, false)
+		show(self.h_pet, true)
+		show(self.h_glow, true)
+		show(self.h_star, true)
+		gui.set_color(self.h_pet, rgb(def.color))
+		local rc = P.RARITY_COLOR[def.rarity]
+		gui.set_color(self.h_glow, rgb(rc, 0.85))
+		gui.set_color(self.h_star, rgb(rc, 0.35))
+		gui.set_scale(self.h_pet, v3(0.2, 0.2, 1))
+		gui.animate(self.h_pet, "scale", v3(1, 1, 1), gui.EASING_OUTBACK, 0.45)
+		gui.cancel_animations(self.h_glow, "scale")
+		gui.set_scale(self.h_glow, v3(0.6, 0.6, 1))
+		gui.animate(self.h_glow, "scale", v3(1.1, 1.1, 1), gui.EASING_INOUTSINE, 0.8, 0, nil, gui.PLAYBACK_LOOP_PINGPONG)
+		gui.cancel_animations(self.h_star, "euler.z")
+		gui.set_euler(self.h_star, v3(0, 0, 0))
+		gui.animate(self.h_star, "euler.z", 360, gui.EASING_LINEAR, 8, 0, nil, gui.PLAYBACK_LOOP_FORWARD)
+		fit(self.h_name, i18n.t("p_" .. def.id))
+		fit(self.h_rarity, i18n.t(def.rarity))
+		gui.set_color(self.h_rarity.n, rgb(rc))
+		fit(self.h_bonus, i18n.t("pet_bonus", math.floor(def.bonus * 100 + 0.5)))
+		for _, n in ipairs({ self.h_name.n, self.h_rarity.n, self.h_bonus.n }) do
+			show(n, true)
+		end
+		pop(self.h_name.n, self.h_name.cur or self.h_name.s, 1.6)
+		S.flash = { a = 0.7, id = -h.id }
+	end
+	show(self.h_hint, self.hatch_t > 1.3)
+end
+
+-- The toast under the stat pills and the press squash on buttons.
+local function update_feedback(self, dt)
+	local t = S.toast
+	local on = S.phase == "title"
+	if t and t.id ~= self.toast_id then
+		self.toast_id = t.id
+		self.toast_t = 0
+		set(self.toast, t.text)
+		gui.set_color(self.toast, t.bad and CORAL or GOLD)
+		gui.set_scale(self.toast, v3(self.toast_scale * 1.3, self.toast_scale * 1.3, 1))
+		gui.animate(self.toast, "scale", v3(self.toast_scale, self.toast_scale, 1), gui.EASING_OUTBACK, 0.25)
+	end
+	if t and on and self.toast_t then
+		self.toast_t = self.toast_t + dt
+		alpha(self.toast, math.max(0, math.min(1, (2.2 - self.toast_t) * 3)))
+	else
+		alpha(self.toast, 0)
+	end
+
+	local p = S.press
+	if p and p.id ~= self.press_id then
+		self.press_id = p.id
+		local b = self.btns[p.name]
+		if b then
+			gui.cancel_animations(b.g, "scale")
+			gui.set_scale(b.g, v3(0.88, 0.88, 1))
+			gui.animate(b.g, "scale", v3(1, 1, 1), gui.EASING_OUTBACK, 0.2)
+			if b == self.fight_btn then
+				-- restart the ready pulse once the squash is over
+				self.fight_ready = nil
+			end
+		end
+	end
+end
+
+function init(self)
+	build(self)
+end
+
+function update(self, dt)
+	local w, h = window.get_size()
+	if w ~= self.win_w or h ~= self.win_h or S.lang ~= self.lang then
+		build(self)
+	end
+	if not self.vw then
+		return
+	end
+
+	local fight = S.phase ~= "title" and S.phase ~= "result" and S.phase ~= "boot"
+	show(self.fight, fight)
+	if fight then
+		update_named(self)
+	end
+	update_ring(self)
+	update_tap(self)
+	update_banner(self)
+	update_result(self)
+	update_hit(self)
+	update_lobby(self, dt)
+	update_windows(self)
+	update_hatch(self, dt)
+	update_feedback(self, dt)
+	show(self.pause, S.paused == true)
+
+	if self.debug_lbl and S.debug then
+		set(self.debug_lbl, S.debug)
+	end
+
+	if S.hint and fight then
+		set(self.hint, S.hint)
+		alpha(self.hint, 0.9)
+	else
+		alpha(self.hint, 0)
+	end
+end

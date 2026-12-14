@@ -1,0 +1,40 @@
+[bootstrap]
+main_collection = /main/boot.collectionc
+render = /render/game.renderc
+
+[script]
+shared_state = 1
+
+[display]
+width = 1600
+height = 900
+high_dpi = 1
+
+[html5]
+scale_mode = stretch
+wasm_streaming = 1
+show_fullscreen_button = 0
+show_made_with_defold = 0
+
+[render]
+clear_color_red = 0.95
+clear_color_green = 0.64
+clear_color_blue = 0.52
+
+[physics]
+type = 3D
+scale = 1.0
+gravity_y = -20.0
+debug = 0
+use_fixed_timestep = 1
+max_collision_object_count = 128
+
+[engine]
+fixed_update_frequency = 60
+
+[model]
+max_count = 512
+
+[project]
+title = Bump Legend
+version = 0.1.0

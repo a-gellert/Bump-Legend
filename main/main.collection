@@ -1,0 +1,2952 @@
+name: "main"
+scale_along_z: 0
+embedded_instances {
+  id: "street_co"
+  data: "embedded_components {\n  id: \"co\"\n  type: \"collisionobject\"\n  data: \"collision_shape: \\\"\\\"\\ntype: COLLISION_OBJECT_TYPE_STATIC\\nmass: 0.0\\nfriction: 0.9\\nrestitution: 0.0\\ngroup: \\\"ground\\\"\\nmask: \\\"prop\\\"\\nmask: \\\"p1\\\"\\nmask: \\\"p2\\\"\\nembedded_collision_shape {\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 0.0 y: 0.0 z: 0.0 }\\n    rotation { x: 0.0 y: 0.0 z: 0.0 w: 1.0 }\\n    index: 0\\n    count: 3\\n  }\\n  data: 9.5\\n  data: 0.5\\n  data: 3.4\\n}\\nlinear_damping: 0.1\\nangular_damping: 0.3\\nlocked_rotation: false\\nbullet: false\\n\"\n}\n"
+  position {
+    x: 0.0
+    y: -0.5
+    z: 0.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+  }
+}
+embedded_instances {
+  id: "blk1"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_tar.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 0.0
+    y: -0.15
+    z: 0.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 19.0
+    y: 0.3
+    z: 6.8
+  }
+}
+embedded_instances {
+  id: "blk2"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_tar_l.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 0.0
+    y: 0.004
+    z: -1.15
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 18.2
+    y: 0.012
+    z: 0.9
+  }
+}
+embedded_instances {
+  id: "blk3"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_white.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 0.0
+    y: 0.01
+    z: -1.72
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 18.2
+    y: 0.014
+    z: 0.1
+  }
+}
+embedded_instances {
+  id: "blk4"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_white.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 0.0
+    y: 0.01
+    z: -0.58
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 18.2
+    y: 0.014
+    z: 0.1
+  }
+}
+embedded_instances {
+  id: "blk5"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_tar_l.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 0.0
+    y: 0.004
+    z: 1.15
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 18.2
+    y: 0.012
+    z: 0.9
+  }
+}
+embedded_instances {
+  id: "blk6"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_white.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 0.0
+    y: 0.01
+    z: 1.72
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 18.2
+    y: 0.014
+    z: 0.1
+  }
+}
+embedded_instances {
+  id: "blk7"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_white.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 0.0
+    y: 0.01
+    z: 0.58
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 18.2
+    y: 0.014
+    z: 0.1
+  }
+}
+embedded_instances {
+  id: "blk8"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_yellow.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: -5.5
+    y: 0.012
+    z: 0.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 0.16
+    y: 0.016
+    z: 2.6
+  }
+}
+embedded_instances {
+  id: "blk9"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_yellow.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 5.5
+    y: 0.012
+    z: 0.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 0.16
+    y: 0.016
+    z: 2.6
+  }
+}
+embedded_instances {
+  id: "blk10"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_yellow.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 0.0
+    y: 0.012
+    z: 0.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 0.1
+    y: 0.016
+    z: 3.0
+  }
+}
+embedded_instances {
+  id: "blk11"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_white.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 1.35
+    y: 0.014
+    z: 0.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 0.28
+    y: 0.016
+    z: 0.1
+  }
+}
+embedded_instances {
+  id: "blk12"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_yellow.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 1.2472
+    y: 0.014
+    z: 0.5166
+  }
+  rotation {
+    x: 0.0
+    y: -0.1951
+    z: 0.0
+    w: 0.9808
+  }
+  scale3 {
+    x: 0.28
+    y: 0.016
+    z: 0.1
+  }
+}
+embedded_instances {
+  id: "blk13"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_white.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 0.9546
+    y: 0.014
+    z: 0.9546
+  }
+  rotation {
+    x: 0.0
+    y: -0.3827
+    z: 0.0
+    w: 0.9239
+  }
+  scale3 {
+    x: 0.28
+    y: 0.016
+    z: 0.1
+  }
+}
+embedded_instances {
+  id: "blk14"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_yellow.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 0.5166
+    y: 0.014
+    z: 1.2472
+  }
+  rotation {
+    x: 0.0
+    y: -0.5556
+    z: 0.0
+    w: 0.8315
+  }
+  scale3 {
+    x: 0.28
+    y: 0.016
+    z: 0.1
+  }
+}
+embedded_instances {
+  id: "blk15"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_white.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 0.0
+    y: 0.014
+    z: 1.35
+  }
+  rotation {
+    x: 0.0
+    y: -0.7071
+    z: 0.0
+    w: 0.7071
+  }
+  scale3 {
+    x: 0.28
+    y: 0.016
+    z: 0.1
+  }
+}
+embedded_instances {
+  id: "blk16"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_yellow.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: -0.5166
+    y: 0.014
+    z: 1.2472
+  }
+  rotation {
+    x: 0.0
+    y: -0.8315
+    z: 0.0
+    w: 0.5556
+  }
+  scale3 {
+    x: 0.28
+    y: 0.016
+    z: 0.1
+  }
+}
+embedded_instances {
+  id: "blk17"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_white.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: -0.9546
+    y: 0.014
+    z: 0.9546
+  }
+  rotation {
+    x: 0.0
+    y: -0.9239
+    z: 0.0
+    w: 0.3827
+  }
+  scale3 {
+    x: 0.28
+    y: 0.016
+    z: 0.1
+  }
+}
+embedded_instances {
+  id: "blk18"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_yellow.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: -1.2472
+    y: 0.014
+    z: 0.5166
+  }
+  rotation {
+    x: 0.0
+    y: -0.9808
+    z: 0.0
+    w: 0.1951
+  }
+  scale3 {
+    x: 0.28
+    y: 0.016
+    z: 0.1
+  }
+}
+embedded_instances {
+  id: "blk19"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_white.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: -1.35
+    y: 0.014
+    z: 0.0
+  }
+  rotation {
+    x: 0.0
+    y: -1.0
+    z: 0.0
+    w: 0.0
+  }
+  scale3 {
+    x: 0.28
+    y: 0.016
+    z: 0.1
+  }
+}
+embedded_instances {
+  id: "blk20"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_yellow.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: -1.2472
+    y: 0.014
+    z: -0.5166
+  }
+  rotation {
+    x: 0.0
+    y: -0.9808
+    z: 0.0
+    w: -0.1951
+  }
+  scale3 {
+    x: 0.28
+    y: 0.016
+    z: 0.1
+  }
+}
+embedded_instances {
+  id: "blk21"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_white.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: -0.9546
+    y: 0.014
+    z: -0.9546
+  }
+  rotation {
+    x: 0.0
+    y: -0.9239
+    z: 0.0
+    w: -0.3827
+  }
+  scale3 {
+    x: 0.28
+    y: 0.016
+    z: 0.1
+  }
+}
+embedded_instances {
+  id: "blk22"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_yellow.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: -0.5166
+    y: 0.014
+    z: -1.2472
+  }
+  rotation {
+    x: 0.0
+    y: -0.8315
+    z: 0.0
+    w: -0.5556
+  }
+  scale3 {
+    x: 0.28
+    y: 0.016
+    z: 0.1
+  }
+}
+embedded_instances {
+  id: "blk23"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_white.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 0.0
+    y: 0.014
+    z: -1.35
+  }
+  rotation {
+    x: 0.0
+    y: -0.7071
+    z: 0.0
+    w: -0.7071
+  }
+  scale3 {
+    x: 0.28
+    y: 0.016
+    z: 0.1
+  }
+}
+embedded_instances {
+  id: "blk24"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_yellow.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 0.5166
+    y: 0.014
+    z: -1.2472
+  }
+  rotation {
+    x: 0.0
+    y: -0.5556
+    z: 0.0
+    w: -0.8315
+  }
+  scale3 {
+    x: 0.28
+    y: 0.016
+    z: 0.1
+  }
+}
+embedded_instances {
+  id: "blk25"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_white.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 0.9546
+    y: 0.014
+    z: -0.9546
+  }
+  rotation {
+    x: 0.0
+    y: -0.3827
+    z: 0.0
+    w: -0.9239
+  }
+  scale3 {
+    x: 0.28
+    y: 0.016
+    z: 0.1
+  }
+}
+embedded_instances {
+  id: "blk26"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_yellow.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 1.2472
+    y: 0.014
+    z: -0.5166
+  }
+  rotation {
+    x: 0.0
+    y: -0.1951
+    z: 0.0
+    w: -0.9808
+  }
+  scale3 {
+    x: 0.28
+    y: 0.016
+    z: 0.1
+  }
+}
+embedded_instances {
+  id: "blk27"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_red.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: -6.0
+    y: 0.32
+    z: -3.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 2.35
+    y: 0.64
+    z: 0.34
+  }
+}
+embedded_instances {
+  id: "blk27_co"
+  data: "embedded_components {\n  id: \"co\"\n  type: \"collisionobject\"\n  data: \"collision_shape: \\\"\\\"\\ntype: COLLISION_OBJECT_TYPE_STATIC\\nmass: 0.0\\nfriction: 0.5\\nrestitution: 0.55\\ngroup: \\\"ground\\\"\\nmask: \\\"prop\\\"\\nmask: \\\"p1\\\"\\nmask: \\\"p2\\\"\\nembedded_collision_shape {\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 0.0 y: 0.0 z: 0.0 }\\n    rotation { x: 0.0 y: 0.0 z: 0.0 w: 1.0 }\\n    index: 0\\n    count: 3\\n  }\\n  data: 1.175\\n  data: 0.32\\n  data: 0.17\\n}\\nlinear_damping: 0.1\\nangular_damping: 0.3\\nlocked_rotation: false\\nbullet: false\\n\"\n}\n"
+  position {
+    x: -6.0
+    y: 0.32
+    z: -3.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+  }
+}
+embedded_instances {
+  id: "blk28"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_white.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: -3.6
+    y: 0.32
+    z: -3.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 2.35
+    y: 0.64
+    z: 0.34
+  }
+}
+embedded_instances {
+  id: "blk28_co"
+  data: "embedded_components {\n  id: \"co\"\n  type: \"collisionobject\"\n  data: \"collision_shape: \\\"\\\"\\ntype: COLLISION_OBJECT_TYPE_STATIC\\nmass: 0.0\\nfriction: 0.5\\nrestitution: 0.55\\ngroup: \\\"ground\\\"\\nmask: \\\"prop\\\"\\nmask: \\\"p1\\\"\\nmask: \\\"p2\\\"\\nembedded_collision_shape {\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 0.0 y: 0.0 z: 0.0 }\\n    rotation { x: 0.0 y: 0.0 z: 0.0 w: 1.0 }\\n    index: 0\\n    count: 3\\n  }\\n  data: 1.175\\n  data: 0.32\\n  data: 0.17\\n}\\nlinear_damping: 0.1\\nangular_damping: 0.3\\nlocked_rotation: false\\nbullet: false\\n\"\n}\n"
+  position {
+    x: -3.6
+    y: 0.32
+    z: -3.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+  }
+}
+embedded_instances {
+  id: "blk29"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_red.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: -1.2
+    y: 0.32
+    z: -3.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 2.35
+    y: 0.64
+    z: 0.34
+  }
+}
+embedded_instances {
+  id: "blk29_co"
+  data: "embedded_components {\n  id: \"co\"\n  type: \"collisionobject\"\n  data: \"collision_shape: \\\"\\\"\\ntype: COLLISION_OBJECT_TYPE_STATIC\\nmass: 0.0\\nfriction: 0.5\\nrestitution: 0.55\\ngroup: \\\"ground\\\"\\nmask: \\\"prop\\\"\\nmask: \\\"p1\\\"\\nmask: \\\"p2\\\"\\nembedded_collision_shape {\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 0.0 y: 0.0 z: 0.0 }\\n    rotation { x: 0.0 y: 0.0 z: 0.0 w: 1.0 }\\n    index: 0\\n    count: 3\\n  }\\n  data: 1.175\\n  data: 0.32\\n  data: 0.17\\n}\\nlinear_damping: 0.1\\nangular_damping: 0.3\\nlocked_rotation: false\\nbullet: false\\n\"\n}\n"
+  position {
+    x: -1.2
+    y: 0.32
+    z: -3.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+  }
+}
+embedded_instances {
+  id: "blk30"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_white.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 1.2
+    y: 0.32
+    z: -3.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 2.35
+    y: 0.64
+    z: 0.34
+  }
+}
+embedded_instances {
+  id: "blk30_co"
+  data: "embedded_components {\n  id: \"co\"\n  type: \"collisionobject\"\n  data: \"collision_shape: \\\"\\\"\\ntype: COLLISION_OBJECT_TYPE_STATIC\\nmass: 0.0\\nfriction: 0.5\\nrestitution: 0.55\\ngroup: \\\"ground\\\"\\nmask: \\\"prop\\\"\\nmask: \\\"p1\\\"\\nmask: \\\"p2\\\"\\nembedded_collision_shape {\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 0.0 y: 0.0 z: 0.0 }\\n    rotation { x: 0.0 y: 0.0 z: 0.0 w: 1.0 }\\n    index: 0\\n    count: 3\\n  }\\n  data: 1.175\\n  data: 0.32\\n  data: 0.17\\n}\\nlinear_damping: 0.1\\nangular_damping: 0.3\\nlocked_rotation: false\\nbullet: false\\n\"\n}\n"
+  position {
+    x: 1.2
+    y: 0.32
+    z: -3.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+  }
+}
+embedded_instances {
+  id: "blk31"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_red.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 3.6
+    y: 0.32
+    z: -3.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 2.35
+    y: 0.64
+    z: 0.34
+  }
+}
+embedded_instances {
+  id: "blk31_co"
+  data: "embedded_components {\n  id: \"co\"\n  type: \"collisionobject\"\n  data: \"collision_shape: \\\"\\\"\\ntype: COLLISION_OBJECT_TYPE_STATIC\\nmass: 0.0\\nfriction: 0.5\\nrestitution: 0.55\\ngroup: \\\"ground\\\"\\nmask: \\\"prop\\\"\\nmask: \\\"p1\\\"\\nmask: \\\"p2\\\"\\nembedded_collision_shape {\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 0.0 y: 0.0 z: 0.0 }\\n    rotation { x: 0.0 y: 0.0 z: 0.0 w: 1.0 }\\n    index: 0\\n    count: 3\\n  }\\n  data: 1.175\\n  data: 0.32\\n  data: 0.17\\n}\\nlinear_damping: 0.1\\nangular_damping: 0.3\\nlocked_rotation: false\\nbullet: false\\n\"\n}\n"
+  position {
+    x: 3.6
+    y: 0.32
+    z: -3.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+  }
+}
+embedded_instances {
+  id: "blk32"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_white.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 6.0
+    y: 0.32
+    z: -3.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 2.35
+    y: 0.64
+    z: 0.34
+  }
+}
+embedded_instances {
+  id: "blk32_co"
+  data: "embedded_components {\n  id: \"co\"\n  type: \"collisionobject\"\n  data: \"collision_shape: \\\"\\\"\\ntype: COLLISION_OBJECT_TYPE_STATIC\\nmass: 0.0\\nfriction: 0.5\\nrestitution: 0.55\\ngroup: \\\"ground\\\"\\nmask: \\\"prop\\\"\\nmask: \\\"p1\\\"\\nmask: \\\"p2\\\"\\nembedded_collision_shape {\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 0.0 y: 0.0 z: 0.0 }\\n    rotation { x: 0.0 y: 0.0 z: 0.0 w: 1.0 }\\n    index: 0\\n    count: 3\\n  }\\n  data: 1.175\\n  data: 0.32\\n  data: 0.17\\n}\\nlinear_damping: 0.1\\nangular_damping: 0.3\\nlocked_rotation: false\\nbullet: false\\n\"\n}\n"
+  position {
+    x: 6.0
+    y: 0.32
+    z: -3.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+  }
+}
+embedded_instances {
+  id: "blk33"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_red.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: -6.0
+    y: 0.32
+    z: 3.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 2.35
+    y: 0.64
+    z: 0.34
+  }
+}
+embedded_instances {
+  id: "blk33_co"
+  data: "embedded_components {\n  id: \"co\"\n  type: \"collisionobject\"\n  data: \"collision_shape: \\\"\\\"\\ntype: COLLISION_OBJECT_TYPE_STATIC\\nmass: 0.0\\nfriction: 0.5\\nrestitution: 0.55\\ngroup: \\\"ground\\\"\\nmask: \\\"prop\\\"\\nmask: \\\"p1\\\"\\nmask: \\\"p2\\\"\\nembedded_collision_shape {\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 0.0 y: 0.0 z: 0.0 }\\n    rotation { x: 0.0 y: 0.0 z: 0.0 w: 1.0 }\\n    index: 0\\n    count: 3\\n  }\\n  data: 1.175\\n  data: 0.32\\n  data: 0.17\\n}\\nlinear_damping: 0.1\\nangular_damping: 0.3\\nlocked_rotation: false\\nbullet: false\\n\"\n}\n"
+  position {
+    x: -6.0
+    y: 0.32
+    z: 3.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+  }
+}
+embedded_instances {
+  id: "blk34"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_white.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: -3.6
+    y: 0.32
+    z: 3.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 2.35
+    y: 0.64
+    z: 0.34
+  }
+}
+embedded_instances {
+  id: "blk34_co"
+  data: "embedded_components {\n  id: \"co\"\n  type: \"collisionobject\"\n  data: \"collision_shape: \\\"\\\"\\ntype: COLLISION_OBJECT_TYPE_STATIC\\nmass: 0.0\\nfriction: 0.5\\nrestitution: 0.55\\ngroup: \\\"ground\\\"\\nmask: \\\"prop\\\"\\nmask: \\\"p1\\\"\\nmask: \\\"p2\\\"\\nembedded_collision_shape {\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 0.0 y: 0.0 z: 0.0 }\\n    rotation { x: 0.0 y: 0.0 z: 0.0 w: 1.0 }\\n    index: 0\\n    count: 3\\n  }\\n  data: 1.175\\n  data: 0.32\\n  data: 0.17\\n}\\nlinear_damping: 0.1\\nangular_damping: 0.3\\nlocked_rotation: false\\nbullet: false\\n\"\n}\n"
+  position {
+    x: -3.6
+    y: 0.32
+    z: 3.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+  }
+}
+embedded_instances {
+  id: "blk35"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_red.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: -1.2
+    y: 0.32
+    z: 3.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 2.35
+    y: 0.64
+    z: 0.34
+  }
+}
+embedded_instances {
+  id: "blk35_co"
+  data: "embedded_components {\n  id: \"co\"\n  type: \"collisionobject\"\n  data: \"collision_shape: \\\"\\\"\\ntype: COLLISION_OBJECT_TYPE_STATIC\\nmass: 0.0\\nfriction: 0.5\\nrestitution: 0.55\\ngroup: \\\"ground\\\"\\nmask: \\\"prop\\\"\\nmask: \\\"p1\\\"\\nmask: \\\"p2\\\"\\nembedded_collision_shape {\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 0.0 y: 0.0 z: 0.0 }\\n    rotation { x: 0.0 y: 0.0 z: 0.0 w: 1.0 }\\n    index: 0\\n    count: 3\\n  }\\n  data: 1.175\\n  data: 0.32\\n  data: 0.17\\n}\\nlinear_damping: 0.1\\nangular_damping: 0.3\\nlocked_rotation: false\\nbullet: false\\n\"\n}\n"
+  position {
+    x: -1.2
+    y: 0.32
+    z: 3.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+  }
+}
+embedded_instances {
+  id: "blk36"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_white.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 1.2
+    y: 0.32
+    z: 3.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 2.35
+    y: 0.64
+    z: 0.34
+  }
+}
+embedded_instances {
+  id: "blk36_co"
+  data: "embedded_components {\n  id: \"co\"\n  type: \"collisionobject\"\n  data: \"collision_shape: \\\"\\\"\\ntype: COLLISION_OBJECT_TYPE_STATIC\\nmass: 0.0\\nfriction: 0.5\\nrestitution: 0.55\\ngroup: \\\"ground\\\"\\nmask: \\\"prop\\\"\\nmask: \\\"p1\\\"\\nmask: \\\"p2\\\"\\nembedded_collision_shape {\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 0.0 y: 0.0 z: 0.0 }\\n    rotation { x: 0.0 y: 0.0 z: 0.0 w: 1.0 }\\n    index: 0\\n    count: 3\\n  }\\n  data: 1.175\\n  data: 0.32\\n  data: 0.17\\n}\\nlinear_damping: 0.1\\nangular_damping: 0.3\\nlocked_rotation: false\\nbullet: false\\n\"\n}\n"
+  position {
+    x: 1.2
+    y: 0.32
+    z: 3.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+  }
+}
+embedded_instances {
+  id: "blk37"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_red.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 3.6
+    y: 0.32
+    z: 3.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 2.35
+    y: 0.64
+    z: 0.34
+  }
+}
+embedded_instances {
+  id: "blk37_co"
+  data: "embedded_components {\n  id: \"co\"\n  type: \"collisionobject\"\n  data: \"collision_shape: \\\"\\\"\\ntype: COLLISION_OBJECT_TYPE_STATIC\\nmass: 0.0\\nfriction: 0.5\\nrestitution: 0.55\\ngroup: \\\"ground\\\"\\nmask: \\\"prop\\\"\\nmask: \\\"p1\\\"\\nmask: \\\"p2\\\"\\nembedded_collision_shape {\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 0.0 y: 0.0 z: 0.0 }\\n    rotation { x: 0.0 y: 0.0 z: 0.0 w: 1.0 }\\n    index: 0\\n    count: 3\\n  }\\n  data: 1.175\\n  data: 0.32\\n  data: 0.17\\n}\\nlinear_damping: 0.1\\nangular_damping: 0.3\\nlocked_rotation: false\\nbullet: false\\n\"\n}\n"
+  position {
+    x: 3.6
+    y: 0.32
+    z: 3.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+  }
+}
+embedded_instances {
+  id: "blk38"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_white.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 6.0
+    y: 0.32
+    z: 3.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 2.35
+    y: 0.64
+    z: 0.34
+  }
+}
+embedded_instances {
+  id: "blk38_co"
+  data: "embedded_components {\n  id: \"co\"\n  type: \"collisionobject\"\n  data: \"collision_shape: \\\"\\\"\\ntype: COLLISION_OBJECT_TYPE_STATIC\\nmass: 0.0\\nfriction: 0.5\\nrestitution: 0.55\\ngroup: \\\"ground\\\"\\nmask: \\\"prop\\\"\\nmask: \\\"p1\\\"\\nmask: \\\"p2\\\"\\nembedded_collision_shape {\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 0.0 y: 0.0 z: 0.0 }\\n    rotation { x: 0.0 y: 0.0 z: 0.0 w: 1.0 }\\n    index: 0\\n    count: 3\\n  }\\n  data: 1.175\\n  data: 0.32\\n  data: 0.17\\n}\\nlinear_damping: 0.1\\nangular_damping: 0.3\\nlocked_rotation: false\\nbullet: false\\n\"\n}\n"
+  position {
+    x: 6.0
+    y: 0.32
+    z: 3.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+  }
+}
+embedded_instances {
+  id: "blk39"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_yellow.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: -6.55
+    y: 0.22
+    z: 0.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 0.4
+    y: 0.44
+    z: 5.9
+  }
+}
+embedded_instances {
+  id: "blk39_co"
+  data: "embedded_components {\n  id: \"co\"\n  type: \"collisionobject\"\n  data: \"collision_shape: \\\"\\\"\\ntype: COLLISION_OBJECT_TYPE_STATIC\\nmass: 0.0\\nfriction: 0.6\\nrestitution: 0.45\\ngroup: \\\"ground\\\"\\nmask: \\\"prop\\\"\\nmask: \\\"p1\\\"\\nmask: \\\"p2\\\"\\nembedded_collision_shape {\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 0.0 y: 0.0 z: 0.0 }\\n    rotation { x: 0.0 y: 0.0 z: 0.0 w: 1.0 }\\n    index: 0\\n    count: 3\\n  }\\n  data: 0.2\\n  data: 0.22\\n  data: 2.95\\n}\\nlinear_damping: 0.1\\nangular_damping: 0.3\\nlocked_rotation: false\\nbullet: false\\n\"\n}\n"
+  position {
+    x: -6.55
+    y: 0.22
+    z: 0.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+  }
+}
+embedded_instances {
+  id: "blk40"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_white.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: -6.55
+    y: 0.45
+    z: 0.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 0.44
+    y: 0.04
+    z: 6.1
+  }
+}
+embedded_instances {
+  id: "blk41"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_yellow.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 6.55
+    y: 0.22
+    z: 0.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 0.4
+    y: 0.44
+    z: 5.9
+  }
+}
+embedded_instances {
+  id: "blk41_co"
+  data: "embedded_components {\n  id: \"co\"\n  type: \"collisionobject\"\n  data: \"collision_shape: \\\"\\\"\\ntype: COLLISION_OBJECT_TYPE_STATIC\\nmass: 0.0\\nfriction: 0.6\\nrestitution: 0.45\\ngroup: \\\"ground\\\"\\nmask: \\\"prop\\\"\\nmask: \\\"p1\\\"\\nmask: \\\"p2\\\"\\nembedded_collision_shape {\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 0.0 y: 0.0 z: 0.0 }\\n    rotation { x: 0.0 y: 0.0 z: 0.0 w: 1.0 }\\n    index: 0\\n    count: 3\\n  }\\n  data: 0.2\\n  data: 0.22\\n  data: 2.95\\n}\\nlinear_damping: 0.1\\nangular_damping: 0.3\\nlocked_rotation: false\\nbullet: false\\n\"\n}\n"
+  position {
+    x: 6.55
+    y: 0.22
+    z: 0.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+  }
+}
+embedded_instances {
+  id: "blk42"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_white.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 6.55
+    y: 0.45
+    z: 0.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 0.44
+    y: 0.04
+    z: 6.1
+  }
+}
+embedded_instances {
+  id: "blk43"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_concrete.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 0.0
+    y: 0.35
+    z: -4.2
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 13.4
+    y: 0.7
+    z: 1.5
+  }
+}
+embedded_instances {
+  id: "blk44"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_dark.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 0.0
+    y: 0.72
+    z: -4.2
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 13.4
+    y: 0.06
+    z: 1.5
+  }
+}
+embedded_instances {
+  id: "blk45"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_yellow.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: -5.4857
+    y: 0.98
+    z: -4.2551
+  }
+  rotation {
+    x: 0.0
+    y: 0.1417
+    z: 0.0
+    w: 0.9899
+  }
+  scale3 {
+    x: 0.5
+    y: 0.56
+    z: 0.5
+  }
+}
+embedded_instances {
+  id: "blk46"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_white.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: -5.4857
+    y: 1.32
+    z: -4.2
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 0.24
+    y: 0.12
+    z: 0.2
+  }
+}
+embedded_instances {
+  id: "blk47"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_concrete_l.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: -4.4981
+    y: 0.98
+    z: -4.2695
+  }
+  rotation {
+    x: 0.0
+    y: 0.0915
+    z: 0.0
+    w: 0.9958
+  }
+  scale3 {
+    x: 0.5
+    y: 0.56
+    z: 0.5
+  }
+}
+embedded_instances {
+  id: "blk48"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_white.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: -4.4981
+    y: 1.32
+    z: -4.2
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 0.24
+    y: 0.12
+    z: 0.2
+  }
+}
+embedded_instances {
+  id: "blk49"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_tar_l.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: -3.2304
+    y: 0.98
+    z: -4.1758
+  }
+  rotation {
+    x: 0.0
+    y: 0.0808
+    z: 0.0
+    w: 0.9967
+  }
+  scale3 {
+    x: 0.5
+    y: 0.56
+    z: 0.5
+  }
+}
+embedded_instances {
+  id: "blk50"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_white.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: -3.2304
+    y: 1.32
+    z: -4.2
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 0.24
+    y: 0.12
+    z: 0.2
+  }
+}
+embedded_instances {
+  id: "blk51"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_concrete_l.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: -2.1592
+    y: 0.98
+    z: -4.1807
+  }
+  rotation {
+    x: 0.0
+    y: 0.2878
+    z: 0.0
+    w: 0.9577
+  }
+  scale3 {
+    x: 0.5
+    y: 0.56
+    z: 0.5
+  }
+}
+embedded_instances {
+  id: "blk52"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_white.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: -2.1592
+    y: 1.32
+    z: -4.2
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 0.24
+    y: 0.12
+    z: 0.2
+  }
+}
+embedded_instances {
+  id: "blk53"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_brick.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: -1.1406
+    y: 0.98
+    z: -4.1924
+  }
+  rotation {
+    x: 0.0
+    y: 0.2605
+    z: 0.0
+    w: 0.9655
+  }
+  scale3 {
+    x: 0.5
+    y: 0.56
+    z: 0.5
+  }
+}
+embedded_instances {
+  id: "blk54"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_white.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: -1.1406
+    y: 1.32
+    z: -4.2
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 0.24
+    y: 0.12
+    z: 0.2
+  }
+}
+embedded_instances {
+  id: "blk55"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_concrete_l.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 0.0341
+    y: 0.98
+    z: -4.1547
+  }
+  rotation {
+    x: 0.0
+    y: 0.2763
+    z: 0.0
+    w: 0.9611
+  }
+  scale3 {
+    x: 0.5
+    y: 0.56
+    z: 0.5
+  }
+}
+embedded_instances {
+  id: "blk56"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_white.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 0.0341
+    y: 1.32
+    z: -4.2
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 0.24
+    y: 0.12
+    z: 0.2
+  }
+}
+embedded_instances {
+  id: "blk57"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_metal.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 1.0897
+    y: 0.98
+    z: -4.2252
+  }
+  rotation {
+    x: 0.0
+    y: 0.0101
+    z: 0.0
+    w: 0.9999
+  }
+  scale3 {
+    x: 0.5
+    y: 0.56
+    z: 0.5
+  }
+}
+embedded_instances {
+  id: "blk58"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_white.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 1.0897
+    y: 1.32
+    z: -4.2
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 0.24
+    y: 0.12
+    z: 0.2
+  }
+}
+embedded_instances {
+  id: "blk59"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_metal.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 2.2986
+    y: 0.98
+    z: -4.2517
+  }
+  rotation {
+    x: 0.0
+    y: 0.1768
+    z: 0.0
+    w: 0.9842
+  }
+  scale3 {
+    x: 0.5
+    y: 0.56
+    z: 0.5
+  }
+}
+embedded_instances {
+  id: "blk60"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_white.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 2.2986
+    y: 1.32
+    z: -4.2
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 0.24
+    y: 0.12
+    z: 0.2
+  }
+}
+embedded_instances {
+  id: "blk61"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_metal.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 3.2539
+    y: 0.98
+    z: -4.1872
+  }
+  rotation {
+    x: 0.0
+    y: 0.2661
+    z: 0.0
+    w: 0.964
+  }
+  scale3 {
+    x: 0.5
+    y: 0.56
+    z: 0.5
+  }
+}
+embedded_instances {
+  id: "blk62"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_white.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 3.2539
+    y: 1.32
+    z: -4.2
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 0.24
+    y: 0.12
+    z: 0.2
+  }
+}
+embedded_instances {
+  id: "blk63"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_metal.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 4.3817
+    y: 0.98
+    z: -4.1925
+  }
+  rotation {
+    x: 0.0
+    y: 0.2927
+    z: 0.0
+    w: 0.9562
+  }
+  scale3 {
+    x: 0.5
+    y: 0.56
+    z: 0.5
+  }
+}
+embedded_instances {
+  id: "blk64"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_white.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 4.3817
+    y: 1.32
+    z: -4.2
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 0.24
+    y: 0.12
+    z: 0.2
+  }
+}
+embedded_instances {
+  id: "blk65"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_brick.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 5.5455
+    y: 0.98
+    z: -4.2706
+  }
+  rotation {
+    x: 0.0
+    y: 0.235
+    z: 0.0
+    w: 0.972
+  }
+  scale3 {
+    x: 0.5
+    y: 0.56
+    z: 0.5
+  }
+}
+embedded_instances {
+  id: "blk66"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_white.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 5.5455
+    y: 1.32
+    z: -4.2
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 0.24
+    y: 0.12
+    z: 0.2
+  }
+}
+embedded_instances {
+  id: "blk67"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_concrete.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 0.0
+    y: 0.35
+    z: 4.2
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 13.4
+    y: 0.7
+    z: 1.5
+  }
+}
+embedded_instances {
+  id: "blk68"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_dark.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 0.0
+    y: 0.72
+    z: 4.2
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 13.4
+    y: 0.06
+    z: 1.5
+  }
+}
+embedded_instances {
+  id: "blk69"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_orange.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: -5.5464
+    y: 0.98
+    z: 4.154
+  }
+  rotation {
+    x: 0.0
+    y: 0.1374
+    z: 0.0
+    w: 0.9905
+  }
+  scale3 {
+    x: 0.5
+    y: 0.56
+    z: 0.5
+  }
+}
+embedded_instances {
+  id: "blk70"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_white.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: -5.5464
+    y: 1.32
+    z: 4.2
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 0.24
+    y: 0.12
+    z: 0.2
+  }
+}
+embedded_instances {
+  id: "blk71"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_concrete_l.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: -4.3007
+    y: 0.98
+    z: 4.2337
+  }
+  rotation {
+    x: 0.0
+    y: 0.157
+    z: 0.0
+    w: 0.9876
+  }
+  scale3 {
+    x: 0.5
+    y: 0.56
+    z: 0.5
+  }
+}
+embedded_instances {
+  id: "blk72"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_white.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: -4.3007
+    y: 1.32
+    z: 4.2
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 0.24
+    y: 0.12
+    z: 0.2
+  }
+}
+embedded_instances {
+  id: "blk73"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_yellow.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: -3.2631
+    y: 0.98
+    z: 4.2193
+  }
+  rotation {
+    x: 0.0
+    y: 0.006
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 0.5
+    y: 0.56
+    z: 0.5
+  }
+}
+embedded_instances {
+  id: "blk74"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_white.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: -3.2631
+    y: 1.32
+    z: 4.2
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 0.24
+    y: 0.12
+    z: 0.2
+  }
+}
+embedded_instances {
+  id: "blk75"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_red.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: -2.1376
+    y: 0.98
+    z: 4.2627
+  }
+  rotation {
+    x: 0.0
+    y: 0.2381
+    z: 0.0
+    w: 0.9713
+  }
+  scale3 {
+    x: 0.5
+    y: 0.56
+    z: 0.5
+  }
+}
+embedded_instances {
+  id: "blk76"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_white.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: -2.1376
+    y: 1.32
+    z: 4.2
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 0.24
+    y: 0.12
+    z: 0.2
+  }
+}
+embedded_instances {
+  id: "blk77"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_yellow.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: -1.0201
+    y: 0.98
+    z: 4.2693
+  }
+  rotation {
+    x: 0.0
+    y: 0.2067
+    z: 0.0
+    w: 0.9784
+  }
+  scale3 {
+    x: 0.5
+    y: 0.56
+    z: 0.5
+  }
+}
+embedded_instances {
+  id: "blk78"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_white.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: -1.0201
+    y: 1.32
+    z: 4.2
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 0.24
+    y: 0.12
+    z: 0.2
+  }
+}
+embedded_instances {
+  id: "blk79"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_yellow.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 0.0946
+    y: 0.98
+    z: 4.2474
+  }
+  rotation {
+    x: 0.0
+    y: 0.179
+    z: 0.0
+    w: 0.9838
+  }
+  scale3 {
+    x: 0.5
+    y: 0.56
+    z: 0.5
+  }
+}
+embedded_instances {
+  id: "blk80"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_white.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 0.0946
+    y: 1.32
+    z: 4.2
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 0.24
+    y: 0.12
+    z: 0.2
+  }
+}
+embedded_instances {
+  id: "blk81"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_tar_l.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 1.058
+    y: 0.98
+    z: 4.2148
+  }
+  rotation {
+    x: 0.0
+    y: 0.0802
+    z: 0.0
+    w: 0.9968
+  }
+  scale3 {
+    x: 0.5
+    y: 0.56
+    z: 0.5
+  }
+}
+embedded_instances {
+  id: "blk82"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_white.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 1.058
+    y: 1.32
+    z: 4.2
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 0.24
+    y: 0.12
+    z: 0.2
+  }
+}
+embedded_instances {
+  id: "blk83"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_metal.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 2.2302
+    y: 0.98
+    z: 4.1714
+  }
+  rotation {
+    x: 0.0
+    y: 0.0752
+    z: 0.0
+    w: 0.9972
+  }
+  scale3 {
+    x: 0.5
+    y: 0.56
+    z: 0.5
+  }
+}
+embedded_instances {
+  id: "blk84"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_white.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 2.2302
+    y: 1.32
+    z: 4.2
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 0.24
+    y: 0.12
+    z: 0.2
+  }
+}
+embedded_instances {
+  id: "blk85"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_yellow.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 3.2428
+    y: 0.98
+    z: 4.1895
+  }
+  rotation {
+    x: 0.0
+    y: 0.0437
+    z: 0.0
+    w: 0.999
+  }
+  scale3 {
+    x: 0.5
+    y: 0.56
+    z: 0.5
+  }
+}
+embedded_instances {
+  id: "blk86"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_white.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 3.2428
+    y: 1.32
+    z: 4.2
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 0.24
+    y: 0.12
+    z: 0.2
+  }
+}
+embedded_instances {
+  id: "blk87"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_metal.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 4.3947
+    y: 0.98
+    z: 4.2587
+  }
+  rotation {
+    x: 0.0
+    y: 0.056
+    z: 0.0
+    w: 0.9984
+  }
+  scale3 {
+    x: 0.5
+    y: 0.56
+    z: 0.5
+  }
+}
+embedded_instances {
+  id: "blk88"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_white.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 4.3947
+    y: 1.32
+    z: 4.2
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 0.24
+    y: 0.12
+    z: 0.2
+  }
+}
+embedded_instances {
+  id: "blk89"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_concrete_l.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 5.5883
+    y: 0.98
+    z: 4.1905
+  }
+  rotation {
+    x: 0.0
+    y: 0.2198
+    z: 0.0
+    w: 0.9755
+  }
+  scale3 {
+    x: 0.5
+    y: 0.56
+    z: 0.5
+  }
+}
+embedded_instances {
+  id: "blk90"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_white.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 5.5883
+    y: 1.32
+    z: 4.2
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 0.24
+    y: 0.12
+    z: 0.2
+  }
+}
+embedded_instances {
+  id: "blk91"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_dark.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: -7.0
+    y: 2.4
+    z: -6.4
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 0.22
+    y: 4.8
+    z: 0.22
+  }
+}
+embedded_instances {
+  id: "blk91_co"
+  data: "embedded_components {\n  id: \"co\"\n  type: \"collisionobject\"\n  data: \"collision_shape: \\\"\\\"\\ntype: COLLISION_OBJECT_TYPE_STATIC\\nmass: 0.0\\nfriction: 0.8\\nrestitution: 0.0\\ngroup: \\\"ground\\\"\\nmask: \\\"prop\\\"\\nmask: \\\"p1\\\"\\nmask: \\\"p2\\\"\\nembedded_collision_shape {\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 0.0 y: 0.0 z: 0.0 }\\n    rotation { x: 0.0 y: 0.0 z: 0.0 w: 1.0 }\\n    index: 0\\n    count: 3\\n  }\\n  data: 0.11\\n  data: 2.4\\n  data: 0.11\\n}\\nlinear_damping: 0.1\\nangular_damping: 0.3\\nlocked_rotation: false\\nbullet: false\\n\"\n}\n"
+  position {
+    x: -7.0
+    y: 2.4
+    z: -6.4
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+  }
+}
+embedded_instances {
+  id: "blk92"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_yellow.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: -7.0
+    y: 4.7
+    z: -6.4
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 0.9
+    y: 0.5
+    z: 0.5
+  }
+}
+embedded_instances {
+  id: "blk93"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_white.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: -7.0
+    y: 4.7
+    z: -6.68
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 0.7
+    y: 0.3
+    z: 0.1
+  }
+}
+embedded_instances {
+  id: "blk94"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_dark.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 7.0
+    y: 2.4
+    z: -6.4
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 0.22
+    y: 4.8
+    z: 0.22
+  }
+}
+embedded_instances {
+  id: "blk94_co"
+  data: "embedded_components {\n  id: \"co\"\n  type: \"collisionobject\"\n  data: \"collision_shape: \\\"\\\"\\ntype: COLLISION_OBJECT_TYPE_STATIC\\nmass: 0.0\\nfriction: 0.8\\nrestitution: 0.0\\ngroup: \\\"ground\\\"\\nmask: \\\"prop\\\"\\nmask: \\\"p1\\\"\\nmask: \\\"p2\\\"\\nembedded_collision_shape {\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 0.0 y: 0.0 z: 0.0 }\\n    rotation { x: 0.0 y: 0.0 z: 0.0 w: 1.0 }\\n    index: 0\\n    count: 3\\n  }\\n  data: 0.11\\n  data: 2.4\\n  data: 0.11\\n}\\nlinear_damping: 0.1\\nangular_damping: 0.3\\nlocked_rotation: false\\nbullet: false\\n\"\n}\n"
+  position {
+    x: 7.0
+    y: 2.4
+    z: -6.4
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+  }
+}
+embedded_instances {
+  id: "blk95"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_yellow.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 7.0
+    y: 4.7
+    z: -6.4
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 0.9
+    y: 0.5
+    z: 0.5
+  }
+}
+embedded_instances {
+  id: "blk96"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_white.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 7.0
+    y: 4.7
+    z: -6.68
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 0.7
+    y: 0.3
+    z: 0.1
+  }
+}
+embedded_instances {
+  id: "blk97"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_dark.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: -7.0
+    y: 2.4
+    z: 6.4
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 0.22
+    y: 4.8
+    z: 0.22
+  }
+}
+embedded_instances {
+  id: "blk97_co"
+  data: "embedded_components {\n  id: \"co\"\n  type: \"collisionobject\"\n  data: \"collision_shape: \\\"\\\"\\ntype: COLLISION_OBJECT_TYPE_STATIC\\nmass: 0.0\\nfriction: 0.8\\nrestitution: 0.0\\ngroup: \\\"ground\\\"\\nmask: \\\"prop\\\"\\nmask: \\\"p1\\\"\\nmask: \\\"p2\\\"\\nembedded_collision_shape {\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 0.0 y: 0.0 z: 0.0 }\\n    rotation { x: 0.0 y: 0.0 z: 0.0 w: 1.0 }\\n    index: 0\\n    count: 3\\n  }\\n  data: 0.11\\n  data: 2.4\\n  data: 0.11\\n}\\nlinear_damping: 0.1\\nangular_damping: 0.3\\nlocked_rotation: false\\nbullet: false\\n\"\n}\n"
+  position {
+    x: -7.0
+    y: 2.4
+    z: 6.4
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+  }
+}
+embedded_instances {
+  id: "blk98"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_yellow.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: -7.0
+    y: 4.7
+    z: 6.4
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 0.9
+    y: 0.5
+    z: 0.5
+  }
+}
+embedded_instances {
+  id: "blk99"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_white.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: -7.0
+    y: 4.7
+    z: 6.68
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 0.7
+    y: 0.3
+    z: 0.1
+  }
+}
+embedded_instances {
+  id: "blk100"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_dark.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 7.0
+    y: 2.4
+    z: 6.4
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 0.22
+    y: 4.8
+    z: 0.22
+  }
+}
+embedded_instances {
+  id: "blk100_co"
+  data: "embedded_components {\n  id: \"co\"\n  type: \"collisionobject\"\n  data: \"collision_shape: \\\"\\\"\\ntype: COLLISION_OBJECT_TYPE_STATIC\\nmass: 0.0\\nfriction: 0.8\\nrestitution: 0.0\\ngroup: \\\"ground\\\"\\nmask: \\\"prop\\\"\\nmask: \\\"p1\\\"\\nmask: \\\"p2\\\"\\nembedded_collision_shape {\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 0.0 y: 0.0 z: 0.0 }\\n    rotation { x: 0.0 y: 0.0 z: 0.0 w: 1.0 }\\n    index: 0\\n    count: 3\\n  }\\n  data: 0.11\\n  data: 2.4\\n  data: 0.11\\n}\\nlinear_damping: 0.1\\nangular_damping: 0.3\\nlocked_rotation: false\\nbullet: false\\n\"\n}\n"
+  position {
+    x: 7.0
+    y: 2.4
+    z: 6.4
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+  }
+}
+embedded_instances {
+  id: "blk101"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_yellow.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 7.0
+    y: 4.7
+    z: 6.4
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 0.9
+    y: 0.5
+    z: 0.5
+  }
+}
+embedded_instances {
+  id: "blk102"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_white.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 7.0
+    y: 4.7
+    z: 6.68
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 0.7
+    y: 0.3
+    z: 0.1
+  }
+}
+embedded_instances {
+  id: "blk103"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_dark.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 8.4
+    y: 1.2
+    z: 0.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 0.3
+    y: 2.4
+    z: 7.6
+  }
+}
+embedded_instances {
+  id: "blk103_co"
+  data: "embedded_components {\n  id: \"co\"\n  type: \"collisionobject\"\n  data: \"collision_shape: \\\"\\\"\\ntype: COLLISION_OBJECT_TYPE_STATIC\\nmass: 0.0\\nfriction: 0.5\\nrestitution: 0.35\\ngroup: \\\"ground\\\"\\nmask: \\\"prop\\\"\\nmask: \\\"p1\\\"\\nmask: \\\"p2\\\"\\nembedded_collision_shape {\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 0.0 y: 0.0 z: 0.0 }\\n    rotation { x: 0.0 y: 0.0 z: 0.0 w: 1.0 }\\n    index: 0\\n    count: 3\\n  }\\n  data: 0.15\\n  data: 1.2\\n  data: 3.8\\n}\\nlinear_damping: 0.1\\nangular_damping: 0.3\\nlocked_rotation: false\\nbullet: false\\n\"\n}\n"
+  position {
+    x: 8.4
+    y: 1.2
+    z: 0.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+  }
+}
+embedded_instances {
+  id: "blk104"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_yellow.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 8.2
+    y: 1.9
+    z: 0.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 0.16
+    y: 0.4
+    z: 6.8
+  }
+}
+embedded_instances {
+  id: "blk105"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_white.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 8.2
+    y: 1.1
+    z: 0.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 0.16
+    y: 0.22
+    z: 6.8
+  }
+}
+embedded_instances {
+  id: "backstop_co"
+  data: "embedded_components {\n  id: \"co\"\n  type: \"collisionobject\"\n  data: \"collision_shape: \\\"\\\"\\ntype: COLLISION_OBJECT_TYPE_STATIC\\nmass: 0.0\\nfriction: 0.8\\nrestitution: 0.3\\ngroup: \\\"ground\\\"\\nmask: \\\"prop\\\"\\nmask: \\\"p1\\\"\\nmask: \\\"p2\\\"\\nembedded_collision_shape {\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 0.0 y: 0.0 z: 0.0 }\\n    rotation { x: 0.0 y: 0.0 z: 0.0 w: 1.0 }\\n    index: 0\\n    count: 3\\n  }\\n  data: 0.3\\n  data: 3.0\\n  data: 4.0\\n}\\nlinear_damping: 0.1\\nangular_damping: 0.3\\nlocked_rotation: false\\nbullet: false\\n\"\n}\n"
+  position {
+    x: -9.9
+    y: 2.5
+    z: 0.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+  }
+}
+embedded_instances {
+  id: "under_co"
+  data: "embedded_components {\n  id: \"co\"\n  type: \"collisionobject\"\n  data: \"collision_shape: \\\"\\\"\\ntype: COLLISION_OBJECT_TYPE_STATIC\\nmass: 0.0\\nfriction: 0.8\\nrestitution: 0.0\\ngroup: \\\"ground\\\"\\nmask: \\\"prop\\\"\\nmask: \\\"p1\\\"\\nmask: \\\"p2\\\"\\nembedded_collision_shape {\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 0.0 y: 0.0 z: 0.0 }\\n    rotation { x: 0.0 y: 0.0 z: 0.0 w: 1.0 }\\n    index: 0\\n    count: 3\\n  }\\n  data: 120.0\\n  data: 1.0\\n  data: 120.0\\n}\\nlinear_damping: 0.1\\nangular_damping: 0.3\\nlocked_rotation: false\\nbullet: false\\n\"\n}\n"
+  position {
+    x: 0.0
+    y: -40.0
+    z: 0.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+  }
+}
+embedded_instances {
+  id: "blk106"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/block_dark.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/lit.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\n"
+  position {
+    x: 0.0
+    y: -39.5
+    z: 0.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 240.0
+    y: 1.0
+    z: 240.0
+  }
+}
+embedded_instances {
+  id: "p1_torso"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/torso.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/toon.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\nembedded_components {\n  id: \"co\"\n  type: \"collisionobject\"\n  data: \"collision_shape: \\\"\\\"\\ntype: COLLISION_OBJECT_TYPE_DYNAMIC\\nmass: 8.0\\nfriction: 0.7\\nrestitution: 0.0\\ngroup: \\\"p1\\\"\\nmask: \\\"ground\\\"\\nmask: \\\"prop\\\"\\nmask: \\\"p2\\\"\\nembedded_collision_shape {\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 0.0 y: 0.0 z: 0.0 }\\n    rotation { x: 0.0 y: 0.0 z: 0.0 w: 1.0 }\\n    index: 0\\n    count: 3\\n  }\\n  data: 0.35\\n  data: 0.5\\n  data: 0.2\\n}\\nlinear_damping: 0.1\\nangular_damping: 0.3\\nlocked_rotation: false\\nbullet: false\\n\"\n}\n"
+  position {
+    x: -5.5
+    y: 1.7
+    z: 0.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+  }
+}
+embedded_instances {
+  id: "p1_head"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/head.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/toon.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\nembedded_components {\n  id: \"co\"\n  type: \"collisionobject\"\n  data: \"collision_shape: \\\"\\\"\\ntype: COLLISION_OBJECT_TYPE_DYNAMIC\\nmass: 2.0\\nfriction: 0.6\\nrestitution: 0.0\\ngroup: \\\"p1\\\"\\nmask: \\\"ground\\\"\\nmask: \\\"prop\\\"\\nmask: \\\"p2\\\"\\nembedded_collision_shape {\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 0.0 y: 0.0 z: 0.0 }\\n    rotation { x: 0.0 y: 0.0 z: 0.0 w: 1.0 }\\n    index: 0\\n    count: 3\\n  }\\n  data: 0.21\\n  data: 0.21\\n  data: 0.21\\n}\\nlinear_damping: 0.1\\nangular_damping: 0.3\\nlocked_rotation: false\\nbullet: false\\n\"\n}\n"
+  position {
+    x: -5.5
+    y: 2.41
+    z: 0.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+  }
+}
+embedded_instances {
+  id: "p1_arm_l"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/arm.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/toon.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\nembedded_components {\n  id: \"co\"\n  type: \"collisionobject\"\n  data: \"collision_shape: \\\"\\\"\\ntype: COLLISION_OBJECT_TYPE_DYNAMIC\\nmass: 2.5\\nfriction: 0.6\\nrestitution: 0.0\\ngroup: \\\"p1\\\"\\nmask: \\\"ground\\\"\\nmask: \\\"prop\\\"\\nmask: \\\"p2\\\"\\nembedded_collision_shape {\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 0.0 y: 0.0 z: 0.0 }\\n    rotation { x: 0.0 y: 0.0 z: 0.0 w: 1.0 }\\n    index: 0\\n    count: 3\\n  }\\n  data: 0.08\\n  data: 0.4\\n  data: 0.08\\n}\\nlinear_damping: 0.1\\nangular_damping: 0.3\\nlocked_rotation: false\\nbullet: false\\n\"\n}\n"
+  position {
+    x: -5.93
+    y: 1.8
+    z: 0.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+  }
+}
+embedded_instances {
+  id: "p1_arm_r"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/arm.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/toon.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\nembedded_components {\n  id: \"co\"\n  type: \"collisionobject\"\n  data: \"collision_shape: \\\"\\\"\\ntype: COLLISION_OBJECT_TYPE_DYNAMIC\\nmass: 2.5\\nfriction: 0.6\\nrestitution: 0.0\\ngroup: \\\"p1\\\"\\nmask: \\\"ground\\\"\\nmask: \\\"prop\\\"\\nmask: \\\"p2\\\"\\nembedded_collision_shape {\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 0.0 y: 0.0 z: 0.0 }\\n    rotation { x: 0.0 y: 0.0 z: 0.0 w: 1.0 }\\n    index: 0\\n    count: 3\\n  }\\n  data: 0.08\\n  data: 0.4\\n  data: 0.08\\n}\\nlinear_damping: 0.1\\nangular_damping: 0.3\\nlocked_rotation: false\\nbullet: false\\n\"\n}\n"
+  position {
+    x: -5.07
+    y: 1.8
+    z: 0.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+  }
+}
+embedded_instances {
+  id: "p1_thigh_l"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/thigh.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/toon.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\nembedded_components {\n  id: \"co\"\n  type: \"collisionobject\"\n  data: \"collision_shape: \\\"\\\"\\ntype: COLLISION_OBJECT_TYPE_DYNAMIC\\nmass: 1.2\\nfriction: 0.7\\nrestitution: 0.0\\ngroup: \\\"p1\\\"\\nmask: \\\"ground\\\"\\nmask: \\\"prop\\\"\\nmask: \\\"p2\\\"\\nembedded_collision_shape {\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 0.0 y: 0.0 z: 0.0 }\\n    rotation { x: 0.0 y: 0.0 z: 0.0 w: 1.0 }\\n    index: 0\\n    count: 3\\n  }\\n  data: 0.1\\n  data: 0.3\\n  data: 0.1\\n}\\nlinear_damping: 0.1\\nangular_damping: 0.3\\nlocked_rotation: false\\nbullet: false\\n\"\n}\n"
+  position {
+    x: -5.68
+    y: 0.9
+    z: 0.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+  }
+}
+embedded_instances {
+  id: "p1_thigh_r"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/thigh.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/toon.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\nembedded_components {\n  id: \"co\"\n  type: \"collisionobject\"\n  data: \"collision_shape: \\\"\\\"\\ntype: COLLISION_OBJECT_TYPE_DYNAMIC\\nmass: 1.2\\nfriction: 0.7\\nrestitution: 0.0\\ngroup: \\\"p1\\\"\\nmask: \\\"ground\\\"\\nmask: \\\"prop\\\"\\nmask: \\\"p2\\\"\\nembedded_collision_shape {\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 0.0 y: 0.0 z: 0.0 }\\n    rotation { x: 0.0 y: 0.0 z: 0.0 w: 1.0 }\\n    index: 0\\n    count: 3\\n  }\\n  data: 0.1\\n  data: 0.3\\n  data: 0.1\\n}\\nlinear_damping: 0.1\\nangular_damping: 0.3\\nlocked_rotation: false\\nbullet: false\\n\"\n}\n"
+  position {
+    x: -5.32
+    y: 0.9
+    z: 0.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+  }
+}
+embedded_instances {
+  id: "p1_shin_l"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/shin.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/toon.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\nembedded_components {\n  id: \"co\"\n  type: \"collisionobject\"\n  data: \"collision_shape: \\\"\\\"\\ntype: COLLISION_OBJECT_TYPE_DYNAMIC\\nmass: 0.9\\nfriction: 0.9\\nrestitution: 0.0\\ngroup: \\\"p1\\\"\\nmask: \\\"ground\\\"\\nmask: \\\"prop\\\"\\nmask: \\\"p2\\\"\\nembedded_collision_shape {\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 0.0 y: 0.0 z: 0.0 }\\n    rotation { x: 0.0 y: 0.0 z: 0.0 w: 1.0 }\\n    index: 0\\n    count: 3\\n  }\\n  data: 0.09\\n  data: 0.3\\n  data: 0.09\\n}\\nlinear_damping: 0.1\\nangular_damping: 0.3\\nlocked_rotation: false\\nbullet: false\\n\"\n}\n"
+  position {
+    x: -5.68
+    y: 0.3
+    z: 0.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+  }
+}
+embedded_instances {
+  id: "p1_shin_r"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/shin.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/toon.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\nembedded_components {\n  id: \"co\"\n  type: \"collisionobject\"\n  data: \"collision_shape: \\\"\\\"\\ntype: COLLISION_OBJECT_TYPE_DYNAMIC\\nmass: 0.9\\nfriction: 0.9\\nrestitution: 0.0\\ngroup: \\\"p1\\\"\\nmask: \\\"ground\\\"\\nmask: \\\"prop\\\"\\nmask: \\\"p2\\\"\\nembedded_collision_shape {\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 0.0 y: 0.0 z: 0.0 }\\n    rotation { x: 0.0 y: 0.0 z: 0.0 w: 1.0 }\\n    index: 0\\n    count: 3\\n  }\\n  data: 0.09\\n  data: 0.3\\n  data: 0.09\\n}\\nlinear_damping: 0.1\\nangular_damping: 0.3\\nlocked_rotation: false\\nbullet: false\\n\"\n}\n"
+  position {
+    x: -5.32
+    y: 0.3
+    z: 0.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+  }
+}
+embedded_instances {
+  id: "p2_torso"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/torso.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/toon.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\nembedded_components {\n  id: \"co\"\n  type: \"collisionobject\"\n  data: \"collision_shape: \\\"\\\"\\ntype: COLLISION_OBJECT_TYPE_DYNAMIC\\nmass: 8.0\\nfriction: 0.7\\nrestitution: 0.0\\ngroup: \\\"p2\\\"\\nmask: \\\"ground\\\"\\nmask: \\\"prop\\\"\\nmask: \\\"p1\\\"\\nembedded_collision_shape {\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 0.0 y: 0.0 z: 0.0 }\\n    rotation { x: 0.0 y: 0.0 z: 0.0 w: 1.0 }\\n    index: 0\\n    count: 3\\n  }\\n  data: 0.35\\n  data: 0.5\\n  data: 0.2\\n}\\nlinear_damping: 0.1\\nangular_damping: 0.3\\nlocked_rotation: false\\nbullet: false\\n\"\n}\n"
+  position {
+    x: 5.5
+    y: 1.7
+    z: 0.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+  }
+}
+embedded_instances {
+  id: "p2_head"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/head.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/toon.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\nembedded_components {\n  id: \"co\"\n  type: \"collisionobject\"\n  data: \"collision_shape: \\\"\\\"\\ntype: COLLISION_OBJECT_TYPE_DYNAMIC\\nmass: 2.0\\nfriction: 0.6\\nrestitution: 0.0\\ngroup: \\\"p2\\\"\\nmask: \\\"ground\\\"\\nmask: \\\"prop\\\"\\nmask: \\\"p1\\\"\\nembedded_collision_shape {\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 0.0 y: 0.0 z: 0.0 }\\n    rotation { x: 0.0 y: 0.0 z: 0.0 w: 1.0 }\\n    index: 0\\n    count: 3\\n  }\\n  data: 0.21\\n  data: 0.21\\n  data: 0.21\\n}\\nlinear_damping: 0.1\\nangular_damping: 0.3\\nlocked_rotation: false\\nbullet: false\\n\"\n}\n"
+  position {
+    x: 5.5
+    y: 2.41
+    z: 0.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+  }
+}
+embedded_instances {
+  id: "p2_arm_l"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/arm.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/toon.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\nembedded_components {\n  id: \"co\"\n  type: \"collisionobject\"\n  data: \"collision_shape: \\\"\\\"\\ntype: COLLISION_OBJECT_TYPE_DYNAMIC\\nmass: 2.5\\nfriction: 0.6\\nrestitution: 0.0\\ngroup: \\\"p2\\\"\\nmask: \\\"ground\\\"\\nmask: \\\"prop\\\"\\nmask: \\\"p1\\\"\\nembedded_collision_shape {\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 0.0 y: 0.0 z: 0.0 }\\n    rotation { x: 0.0 y: 0.0 z: 0.0 w: 1.0 }\\n    index: 0\\n    count: 3\\n  }\\n  data: 0.08\\n  data: 0.4\\n  data: 0.08\\n}\\nlinear_damping: 0.1\\nangular_damping: 0.3\\nlocked_rotation: false\\nbullet: false\\n\"\n}\n"
+  position {
+    x: 5.07
+    y: 1.8
+    z: 0.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+  }
+}
+embedded_instances {
+  id: "p2_arm_r"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/arm.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/toon.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\nembedded_components {\n  id: \"co\"\n  type: \"collisionobject\"\n  data: \"collision_shape: \\\"\\\"\\ntype: COLLISION_OBJECT_TYPE_DYNAMIC\\nmass: 2.5\\nfriction: 0.6\\nrestitution: 0.0\\ngroup: \\\"p2\\\"\\nmask: \\\"ground\\\"\\nmask: \\\"prop\\\"\\nmask: \\\"p1\\\"\\nembedded_collision_shape {\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 0.0 y: 0.0 z: 0.0 }\\n    rotation { x: 0.0 y: 0.0 z: 0.0 w: 1.0 }\\n    index: 0\\n    count: 3\\n  }\\n  data: 0.08\\n  data: 0.4\\n  data: 0.08\\n}\\nlinear_damping: 0.1\\nangular_damping: 0.3\\nlocked_rotation: false\\nbullet: false\\n\"\n}\n"
+  position {
+    x: 5.93
+    y: 1.8
+    z: 0.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+  }
+}
+embedded_instances {
+  id: "p2_thigh_l"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/thigh.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/toon.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\nembedded_components {\n  id: \"co\"\n  type: \"collisionobject\"\n  data: \"collision_shape: \\\"\\\"\\ntype: COLLISION_OBJECT_TYPE_DYNAMIC\\nmass: 1.2\\nfriction: 0.7\\nrestitution: 0.0\\ngroup: \\\"p2\\\"\\nmask: \\\"ground\\\"\\nmask: \\\"prop\\\"\\nmask: \\\"p1\\\"\\nembedded_collision_shape {\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 0.0 y: 0.0 z: 0.0 }\\n    rotation { x: 0.0 y: 0.0 z: 0.0 w: 1.0 }\\n    index: 0\\n    count: 3\\n  }\\n  data: 0.1\\n  data: 0.3\\n  data: 0.1\\n}\\nlinear_damping: 0.1\\nangular_damping: 0.3\\nlocked_rotation: false\\nbullet: false\\n\"\n}\n"
+  position {
+    x: 5.32
+    y: 0.9
+    z: 0.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+  }
+}
+embedded_instances {
+  id: "p2_thigh_r"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/thigh.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/toon.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\nembedded_components {\n  id: \"co\"\n  type: \"collisionobject\"\n  data: \"collision_shape: \\\"\\\"\\ntype: COLLISION_OBJECT_TYPE_DYNAMIC\\nmass: 1.2\\nfriction: 0.7\\nrestitution: 0.0\\ngroup: \\\"p2\\\"\\nmask: \\\"ground\\\"\\nmask: \\\"prop\\\"\\nmask: \\\"p1\\\"\\nembedded_collision_shape {\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 0.0 y: 0.0 z: 0.0 }\\n    rotation { x: 0.0 y: 0.0 z: 0.0 w: 1.0 }\\n    index: 0\\n    count: 3\\n  }\\n  data: 0.1\\n  data: 0.3\\n  data: 0.1\\n}\\nlinear_damping: 0.1\\nangular_damping: 0.3\\nlocked_rotation: false\\nbullet: false\\n\"\n}\n"
+  position {
+    x: 5.68
+    y: 0.9
+    z: 0.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+  }
+}
+embedded_instances {
+  id: "p2_shin_l"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/shin.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/toon.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\nembedded_components {\n  id: \"co\"\n  type: \"collisionobject\"\n  data: \"collision_shape: \\\"\\\"\\ntype: COLLISION_OBJECT_TYPE_DYNAMIC\\nmass: 0.9\\nfriction: 0.9\\nrestitution: 0.0\\ngroup: \\\"p2\\\"\\nmask: \\\"ground\\\"\\nmask: \\\"prop\\\"\\nmask: \\\"p1\\\"\\nembedded_collision_shape {\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 0.0 y: 0.0 z: 0.0 }\\n    rotation { x: 0.0 y: 0.0 z: 0.0 w: 1.0 }\\n    index: 0\\n    count: 3\\n  }\\n  data: 0.09\\n  data: 0.3\\n  data: 0.09\\n}\\nlinear_damping: 0.1\\nangular_damping: 0.3\\nlocked_rotation: false\\nbullet: false\\n\"\n}\n"
+  position {
+    x: 5.32
+    y: 0.3
+    z: 0.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+  }
+}
+embedded_instances {
+  id: "p2_shin_r"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/shin.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/toon.material\\\"\\n  textures {\\n    sampler: \\\"tex0\\\"\\n    texture: \\\"/assets/textures/palette.png\\\"\\n  }\\n}\\n\"\n}\nembedded_components {\n  id: \"co\"\n  type: \"collisionobject\"\n  data: \"collision_shape: \\\"\\\"\\ntype: COLLISION_OBJECT_TYPE_DYNAMIC\\nmass: 0.9\\nfriction: 0.9\\nrestitution: 0.0\\ngroup: \\\"p2\\\"\\nmask: \\\"ground\\\"\\nmask: \\\"prop\\\"\\nmask: \\\"p1\\\"\\nembedded_collision_shape {\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 0.0 y: 0.0 z: 0.0 }\\n    rotation { x: 0.0 y: 0.0 z: 0.0 w: 1.0 }\\n    index: 0\\n    count: 3\\n  }\\n  data: 0.09\\n  data: 0.3\\n  data: 0.09\\n}\\nlinear_damping: 0.1\\nangular_damping: 0.3\\nlocked_rotation: false\\nbullet: false\\n\"\n}\n"
+  position {
+    x: 5.68
+    y: 0.3
+    z: 0.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+  }
+}
+embedded_instances {
+  id: "game"
+  data: "components {\n  id: \"script\"\n  component: \"/main/game.script\"\n}\nembedded_components {\n  id: \"puff\"\n  type: \"factory\"\n  data: \"prototype: \\\"/main/fx_puff.go\\\"\\n\"\n}\nembedded_components {\n  id: \"spark\"\n  type: \"factory\"\n  data: \"prototype: \\\"/main/fx_spark.go\\\"\\n\"\n}\nembedded_components {\n  id: \"pet\"\n  type: \"factory\"\n  data: \"prototype: \\\"/main/pet.go\\\"\\n\"\n}\n"
+  position {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+  }
+}
+embedded_instances {
+  id: "camera"
+  children: "sky"
+  data: "components {\n  id: \"script\"\n  component: \"/main/camera.script\"\n}\nembedded_components {\n  id: \"camera\"\n  type: \"camera\"\n  data: \"aspect_ratio: 1.7777778\\nfov: 0.8\\nnear_z: 0.1\\nfar_z: 400.0\\nauto_aspect_ratio: 1\\northographic_zoom: 1.0\\n\"\n}\n"
+  position {
+    x: 0.0
+    y: 5.4
+    z: 10.0
+  }
+  rotation {
+    x: -0.27
+    y: 0.0
+    z: 0.0
+    w: 0.96
+  }
+  scale3 {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+  }
+}
+embedded_instances {
+  id: "sky"
+  data: "embedded_components {\n  id: \"model\"\n  type: \"model\"\n  data: \"mesh: \\\"/assets/meshes/sky_quad.gltf\\\"\\nname: \\\"model\\\"\\nmaterials {\\n  name: \\\"default\\\"\\n  material: \\\"/assets/materials/sky.material\\\"\\n}\\n\"\n}\n"
+  position {
+    x: 0.0
+    y: 0.0
+    z: -1.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+  }
+}
+instances {
+  id: "audio"
+  prototype: "/main/audio.go"
+  position {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+  }
+}

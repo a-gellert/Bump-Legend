@@ -1,0 +1,74 @@
+-- Broadcast camera: follows the midpoint of the two fighters. Landscape keeps
+-- a side view. Portrait starts behind the player looking down the lane (the
+-- tall screen is filled by depth) and swings to a 3/4 side view for the hit.
+local S = require "game.state"
+local view = require "game.view"
+
+local FOLLOW = 4.5
+local TILT_K = 3.2
+local SHAKE_DECAY = 1.8
+local SHAKE_MOVE = 0.30
+local SHAKE_TILT = 0.03
+
+-- direction from the focus point back to the camera
+local SIDE = vmath.normalize(vmath.vector3(0, 0.46, 0.89))
+local DEPTH = vmath.normalize(vmath.vector3(-1.7, 0.55, 0.16))
+local IMPACT = vmath.normalize(vmath.vector3(-0.45, 0.42, 0.8))
+
+function init(self)
+	self.focus = vmath.vector3(0, 1.2, 0)
+	self.dist = S.cam.dist
+	self.zoom = S.cam.zoom or 1
+	self.tilt = 0
+	self.t = 0
+	self.fov = nil
+end
+
+function update(self, dt)
+	local w, h = window.get_size()
+	local _, _, orient = view.virtual_size(w, h)
+	local portrait = orient == view.PORTRAIT
+	local fov = portrait and 1.05 or 0.78
+	if fov ~= self.fov then
+		self.fov = fov
+		camera.set_fov("#camera", fov)
+	end
+
+	if dt <= 0 then
+		return
+	end
+	self.t = self.t + dt
+	local cam = S.cam
+	if cam.focus then
+		local k = 1 - math.exp(-FOLLOW * dt)
+		self.focus = vmath.lerp(k, self.focus, cam.focus)
+		self.dist = self.dist + (cam.dist - self.dist) * k
+		-- zoom changes are snappier than the follow, so hits read as a punch-in
+		self.zoom = self.zoom + ((cam.zoom or 1) - self.zoom) * (1 - math.exp(-5.0 * dt))
+	end
+	local wanted = cam.tilt or 0
+	self.tilt = self.tilt + (wanted - self.tilt) * (1 - math.exp(-TILT_K * dt))
+
+	local dir
+	if portrait then
+		local t = self.tilt
+		dir = vmath.normalize(DEPTH * (1 - t) + IMPACT * t)
+	else
+		dir = SIDE
+	end
+	local off = dir * (self.dist * self.zoom)
+	local pos = self.focus + off
+	local yaw = math.atan2(off.x, off.z)
+	local pitch = math.atan2(off.y, math.sqrt(off.x * off.x + off.z * off.z))
+	local rot = vmath.quat_rotation_y(yaw) * vmath.quat_rotation_x(-pitch)
+
+	cam.shake = math.max(0, (cam.shake or 0) - SHAKE_DECAY * dt)
+	local s = cam.shake * cam.shake
+	if s > 0 then
+		local t = self.t * 31
+		pos = pos + vmath.vector3(math.sin(t * 1.3) * SHAKE_MOVE, math.sin(t * 1.7 + 1) * SHAKE_MOVE, 0) * s
+		rot = rot * vmath.quat_rotation_z(math.sin(t * 1.1 + 2) * SHAKE_TILT * s)
+	end
+	go.set_position(pos)
+	go.set_rotation(rot)
+end

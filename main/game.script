@@ -1,0 +1,1365 @@
+-- Crash duel director: gym lobby (train strength, shop, eggs, rebirth) ->
+-- clash (run-up, timing ring, clinch) -> ragdoll knockout -> next clash ->
+-- match result -> back to the gym. Runs inside the "main"
+-- collection proxy, so boot.script can freeze and slow the whole world on a hit.
+--
+-- The clash itself (who wins, how hard) is game/clash.lua; this script turns
+-- the verdict into physics, camera, sound, HUD signals and coins. Strength,
+-- gear, pets and rebirths are game/progress.lua.
+local C = require "game.config"
+local K = require "game.clash"
+local R = require "game.ragdoll"
+local S = require "game.state"
+local audio = require "game.audio"
+local i18n = require "game.i18n"
+local L = require "game.league"
+local P = require "game.progress"
+local Rng = require "game.rng"
+local Save = require "game.save"
+local view = require "game.view"
+
+local H = {
+	clash = hash("clash"),
+	tap = hash("tap"),
+	restart = hash("restart"),
+	upgrade = hash("upgrade"),
+	fight = hash("fight"),
+	pause = hash("pause"),
+	space = hash("space"),
+	auto = hash("auto"),
+}
+
+local RUN_TIME = (2 * C.LANE - C.CONTACT) / (2 * C.RUN_SPEED)
+local RING_LEAD = 0.55
+local RING_TAIL = 0.28
+
+local function boot(message, data)
+	msg.post("boot:/boot#script", message, data or {})
+end
+
+local function clamp(v, lo, hi)
+	return math.max(lo, math.min(hi, v))
+end
+
+-- HUD signals carry ids that only grow: the HUD reacts when an id changes
+local seq = 0
+local function signal(t)
+	seq = seq + 1
+	t.id = seq
+	return t
+end
+
+-- ------------------------------------------------------------------ fx pools
+local function make_pool(factory_url, n)
+	local pool = { items = {}, next = 1 }
+	for i = 1, n do
+		pool.items[i] = factory.create(factory_url, vmath.vector3(0, -60, 0), nil, nil, vmath.vector3(0.001))
+	end
+	return pool
+end
+
+-- One pooled blob: grows, shrinks away; optional rise or slide to `to`.
+local function fx(pool, pos, size, dur, rise, to)
+	local id = pool.items[pool.next]
+	pool.next = pool.next % #pool.items + 1
+	go.cancel_animations(id, "scale")
+	go.cancel_animations(id, "position")
+	go.cancel_animations(id, "position.y")
+	go.set_position(pos, id)
+	go.set_scale(vmath.vector3(size * 0.25), id)
+	go.animate(id, "scale", go.PLAYBACK_ONCE_FORWARD, vmath.vector3(size), go.EASING_OUTQUAD, dur * 0.3, 0, function()
+		go.animate(id, "scale", go.PLAYBACK_ONCE_FORWARD, vmath.vector3(0.001), go.EASING_INQUAD, dur * 0.7)
+	end)
+	if to then
+		go.animate(id, "position", go.PLAYBACK_ONCE_FORWARD, to, go.EASING_OUTCUBIC, dur)
+	elseif rise and rise ~= 0 then
+		go.animate(id, "position.y", go.PLAYBACK_ONCE_FORWARD, pos.y + rise, go.EASING_OUTQUAD, dur)
+	end
+end
+
+local function dust(self, pos, n, size)
+	for _ = 1, n do
+		local off = vmath.vector3((math.random() - 0.5) * 0.9, 0.05, (math.random() - 0.5) * 0.9)
+		fx(self.puffs, pos + off, size * (0.7 + math.random() * 0.6), 0.55 + math.random() * 0.25, 0.35)
+	end
+end
+
+-- Shockwave: a ring of dust racing out along the floor from the hit.
+local function shockwave(self, x, n, reach)
+	for i = 1, n do
+		local a = (i + math.random() * 0.5) / n * math.pi * 2
+		local d = vmath.vector3(math.cos(a), 0, math.sin(a))
+		local from = vmath.vector3(x, 0.15, 0) + d * 0.3
+		fx(self.puffs, from, 0.45 + math.random() * 0.25, 0.5, nil, from + d * reach)
+	end
+end
+
+local function sparks(self, pos, size, n)
+	for i = 1, n or 1 do
+		local off = i == 1 and vmath.vector3() or vmath.vector3((math.random() - 0.5) * 0.7, (math.random() - 0.5) * 0.7, (math.random() - 0.5) * 0.5)
+		fx(self.sparks, pos + off, size * (i == 1 and 1 or 0.55), 0.22 + 0.06 * i, 0)
+	end
+end
+
+-- ------------------------------------------------------------------ fighters
+local YAW_RIGHT = -math.pi / 2 -- forward = +X (see ragdoll.yaw_dir)
+local YAW_LEFT = math.pi / 2
+
+local function place(self, i, x, yaw)
+	local p = self.pups[i]
+	R.reset(p, x, 0, yaw)
+	p.run_speed = 0
+	p.home = nil
+	p.state = "stand"
+	p.prev_speed = 0
+end
+
+local function reset_positions(self)
+	place(self, 1, -C.LANE, YAW_RIGHT)
+	place(self, 2, C.LANE, YAW_LEFT)
+end
+
+local function torso_pos(p)
+	return R.pos(p, "torso")
+end
+
+local function dist2d(a, b)
+	local d = a - b
+	d.y = 0
+	return vmath.length(d)
+end
+
+local function is_portrait()
+	local w, h = window.get_size()
+	local _, _, orient = view.virtual_size(w, h)
+	return orient == view.PORTRAIT
+end
+
+local function shake_camera(amount)
+	S.cam.shake = math.min(1, (S.cam.shake or 0) + amount)
+end
+
+-- ------------------------------------------------------------------ progress
+local function store(self)
+	local d = self.save
+	d.coins, d.rival, d.strength, d.gear, d.rebirths = S.coins, S.rival, S.strength, S.gear, S.rebirths
+	d.pets = S.pets
+	d.quests = S.quests
+	d.auto = S.auto and 1 or 0
+	d.best_kmh = S.best_kmh
+	Save.save(d)
+	self.dirty = false
+	self.save_t = 0
+end
+
+local function add_coins(self, n)
+	self.match_coins = self.match_coins + n
+	S.coins = S.coins + n
+end
+
+-- Derived numbers the HUD shows: gain per tap, pet multiplier, clash power.
+local function refresh_stats()
+	S.gain = P.tap_gain(S)
+	S.pet_mult = P.pet_mult(S.pets)
+	S.rival_strength = P.rival_strength(S.rival)
+	S.power = P.clash_power(S.strength, S.rival_strength)
+	S.rival_power = 1
+end
+
+local function tint(p, c)
+	for _, name in ipairs(R.PARTS) do
+		go.set(p.model[name], "tint", c)
+	end
+end
+
+-- League worlds: each league recolours the upper sky (zenith, glow, amount)
+-- and grades the whole scene (render script, S.grade).
+local WORLDS = {
+	{ vmath.vector4(0.17, 0.19, 0.42, 0), vmath.vector4(0.78, 0.42, 0.48, 0), vmath.vector4(1, 1, 1, 0) },
+	{ vmath.vector4(0.03, 0.04, 0.15, 0.95), vmath.vector4(0.32, 0.24, 0.58, 0.9), vmath.vector4(0.55, 0.62, 1.0, 1) },
+	{ vmath.vector4(0.04, 0.22, 0.28, 0.9), vmath.vector4(0.30, 0.80, 0.55, 0.85), vmath.vector4(0.70, 1.0, 0.80, 1) },
+	{ vmath.vector4(0.24, 0.03, 0.05, 0.9), vmath.vector4(1.00, 0.36, 0.14, 0.9), vmath.vector4(1.0, 0.66, 0.55, 1) },
+	{ vmath.vector4(0.08, 0.02, 0.20, 0.95), vmath.vector4(0.80, 0.34, 0.95, 0.9), vmath.vector4(0.82, 0.62, 1.0, 1) },
+}
+
+local function world_index(league)
+	if league <= #WORLDS then
+		return league
+	end
+	return (league - 2) % (#WORLDS - 1) + 2
+end
+
+local function apply_world(league)
+	local w = WORLDS[world_index(league)]
+	go.set("/sky#model", "zenith", w[1])
+	go.set("/sky#model", "glow", w[2])
+	S.grade = w[3]
+end
+
+-- Rival for the current ladder step: strength, timing and colour.
+local function apply_rival(self)
+	local r = L.rival(S.rival)
+	self.rival_def = r
+	refresh_stats()
+	S.rival_name = i18n.t("r" .. r.slot)
+	S.league = r.league
+	apply_world(r.league)
+	local c = r.color
+	tint(self.pups[2], vmath.vector4(c[1], c[2], c[3], 1))
+end
+
+-- Test beacon for tools/web_smoke.js: js:JSON.stringify(window.__bump)
+local function beacon(self)
+	if not html5 then
+		return
+	end
+	html5.run(string.format(
+		"window.__bump={phase:'%s',clash:%d,score:[%d,%d],coins:%.0f,rival:%d,paused:%s,last:'%s',kmh:%d,best:%d,ringout:%s,my:'%s',ai:'%s',dt:%.3f,"
+			.. "strength:%.0f,rival_str:%.0f,gear:%d,rebirths:%d,pets:%d,panel:'%s',hatch:'%s',gain:%.0f,combo:%d,auto:%s,quests:'%s'}",
+		self.phase, self.clash or 0, self.score[1], self.score[2], S.coins, S.rival,
+		tostring(S.paused == true), self.last or "", self.kmh or 0, S.best_kmh or 0, tostring(self.ring_out == true),
+		self.my_tag or "", self.ai_tag or "", self.tap and (self.tap - RUN_TIME) or 9,
+		S.strength, S.rival_strength or 0, S.gear, S.rebirths, P.pet_count(S.pets), S.panel or "",
+		S.hatch and S.hatch.pet or "", S.gain or 0, S.combo or 0, tostring(S.auto == true), self.quest_line or ""))
+end
+
+local function toast(text, bad)
+	S.toast = signal({ text = text, bad = bad })
+end
+
+-- ------------------------------------------------------------------ quests
+local function quest_summary(self)
+	local t = {}
+	for i, q in ipairs(S.quests) do
+		t[i] = string.format("%s:%d/%d", q.kind, math.min(q.have, q.need), q.need)
+	end
+	self.quest_line = table.concat(t, " ")
+end
+
+local function fill_quests(self)
+	local taken = {}
+	for _, q in ipairs(S.quests) do
+		taken[q.kind] = true
+	end
+	while #S.quests < 3 do
+		local q = P.new_quest(S.rival, self.rng:next(), taken)
+		taken[q.kind] = true
+		S.quests[#S.quests + 1] = q
+	end
+	quest_summary(self)
+end
+
+-- Progress for every quest of this kind; a toast the moment one is done.
+local function quest_event(self, kind, n)
+	for _, q in ipairs(S.quests) do
+		if q.kind == kind and q.have < q.need then
+			q.have = math.min(q.need, q.have + (n or 1))
+			if q.have >= q.need then
+				toast(i18n.t("q_ready"))
+				audio.play("bell", { gain = 0.5, gap = 0.2 })
+			end
+			self.dirty = true
+		end
+	end
+	quest_summary(self)
+end
+
+local function claim_quest(self, i)
+	local q = S.quests[i]
+	if not q or q.have < q.need then
+		audio.play("lose", { gain = 0.3, gap = 0.3 })
+		return
+	end
+	S.coins = S.coins + q.reward
+	table.remove(S.quests, i)
+	fill_quests(self)
+	toast(i18n.t("q_done", P.fmt(q.reward)))
+	audio.play("win", { gain = 0.6 })
+	shake_camera(0.15)
+	store(self)
+	beacon(self)
+end
+
+-- ------------------------------------------------------------------ pets
+-- The best three pets float behind you and over your shoulders, bobbing.
+-- Offsets are in camera terms (screen right, up, away from the camera), so
+-- they never hide the fighter whichever way the camera looks.
+local PET_OFFS = {
+	vmath.vector3(-0.85, 0.25, 0.45),
+	vmath.vector3(-0.5, 1.05, 0.55),
+	vmath.vector3(0.55, 1.2, 0.65),
+}
+
+local function pet_spot(base, cam, i)
+	local f = cam - base
+	f.y = 0
+	if vmath.length_sqr(f) < 1e-4 then
+		f = vmath.vector3(0, 0, 1)
+	end
+	f = vmath.normalize(f)
+	local right = vmath.vector3(f.z, 0, -f.x)
+	local o = PET_OFFS[i]
+	return base + right * o.x + vmath.vector3(0, o.y, 0) - f * o.z
+end
+
+local function refresh_pets(self)
+	local ids = P.equipped(S.pets)
+	local key = table.concat(ids, ",")
+	if key == self.pet_key then
+		return
+	end
+	self.pet_key = key
+	for _, o in ipairs(self.pet_objs or {}) do
+		go.delete(o.id)
+	end
+	self.pet_objs = {}
+	local base = torso_pos(self.pups[1])
+	local cam = go.get_world_position("/camera")
+	for i, id in ipairs(ids) do
+		local def = P.pet(id)
+		local pos = pet_spot(base, cam, i)
+		local obj = factory.create("#pet", pos, nil, nil, vmath.vector3(1.4))
+		local url = msg.url(nil, obj, "model")
+		go.set(url, "tint", vmath.vector4(def.color[1], def.color[2], def.color[3], 1))
+		go.set(url, "flash", vmath.vector4(1, 1, 1, def.rarity == "epic" and 0.14 or 0))
+		self.pet_objs[i] = { id = obj, pos = pos, phase = i * 1.9, hop = 0 }
+	end
+end
+
+local function update_pets(self, dt)
+	local objs = self.pet_objs
+	if not objs or #objs == 0 then
+		return
+	end
+	local base = torso_pos(self.pups[1])
+	local cam = go.get_world_position("/camera")
+	local k = 1 - math.exp(-6 * dt)
+	self.pet_t = (self.pet_t or 0) + dt
+	for i, o in ipairs(objs) do
+		o.hop = math.max(0, o.hop - dt * 5)
+		local bob = math.sin(self.pet_t * 3 + o.phase) * 0.1 + o.hop * 0.35
+		local want = pet_spot(base, cam, i) + vmath.vector3(0, bob, 0)
+		o.pos = vmath.lerp(k, o.pos, want)
+		go.set_position(o.pos, o.id)
+		local d = cam - o.pos
+		go.set_rotation(vmath.quat_rotation_y(math.atan2(-d.x, -d.z)), o.id)
+	end
+end
+
+-- ------------------------------------------------------------------ gym
+-- In the lobby you train on a sandbag dummy (the rival puppet, recoloured).
+local GYM_X = { -0.85, 0.55 }
+local DUMMY_TINT = vmath.vector4(0.80, 0.64, 0.44, 1)
+
+local function lobby_cam()
+	local portrait = is_portrait()
+	-- portrait: the side buttons cover the left edge, so frame the pair a bit right
+	S.cam.focus = vmath.vector3(portrait and -0.55 or -0.15, 1.1, 0)
+	S.cam.dist = portrait and 7.2 or 6.0
+	S.cam.zoom = 1
+	S.cam.tilt = 1
+end
+
+local function go_lobby(self)
+	self.phase = "title"
+	self.phase_t = 0
+	self.clash = 0
+	self.score = { 0, 0 }
+	self.loser, self.winner = nil, nil
+	S.phase = "title"
+	S.score = self.score
+	S.clash = 0
+	S.result = nil
+	S.ring = nil
+	S.hint = nil
+	S.banner = nil
+	S.impact = nil
+	S.panel = nil
+	place(self, 1, GYM_X[1], YAW_RIGHT)
+	place(self, 2, GYM_X[2], YAW_LEFT)
+	for i = 1, 2 do
+		self.pups[i].home = GYM_X[i]
+	end
+	tint(self.pups[2], DUMMY_TINT)
+	self.ctx.power = 0.3
+	self.rival_def = L.rival(S.rival)
+	S.rival_name = i18n.t("r" .. self.rival_def.slot)
+	apply_world(self.rival_def.league)
+	refresh_stats()
+	self.ready_told = S.strength >= S.rival_strength
+	fill_quests(self)
+	S.auto_open = S.rival >= P.AUTO_RIVAL
+	if S.auto_open and (self.save.auto_told or 0) == 0 then
+		self.save.auto_told = 1
+		toast(i18n.t("auto_unlocked"))
+	end
+	self.combo = 0
+	S.combo = 0
+	lobby_cam()
+	refresh_pets(self)
+	store(self)
+	beacon(self)
+end
+
+-- One training tap: strength now, a punch on the dummy, a number that pops
+-- where you tapped (cx, cy in canvas units; nil from the keyboard).
+-- Quick taps build the combo; any active tap can crit. Auto taps do neither.
+local function train(self, cx, cy, auto)
+	local g = P.tap_gain(S)
+	local crit = false
+	if not auto then
+		local now = socket.gettime()
+		if now - (self.last_train or 0) <= P.COMBO_WINDOW then
+			self.combo = (self.combo or 0) + 1
+		else
+			self.combo = 1
+		end
+		self.last_train = now
+		S.combo = self.combo
+		S.combo_at = now
+		g = g * P.combo_mult(self.combo)
+		crit = self.rng:next() < P.CRIT_CHANCE
+		if crit then
+			g = g * P.CRIT_MULT
+		end
+	end
+	S.strength = S.strength + g
+	self.save.taps = (self.save.taps or 0) + 1
+	self.dirty = true
+	local pops = S.pops
+	if #pops < 24 then
+		pops[#pops + 1] = {
+			x = cx, y = cy, auto = auto, crit = crit,
+			text = crit and i18n.t("crit", P.fmt1(g)) or ("+" .. P.fmt1(g)),
+		}
+	end
+	R.punch(self.pups[1], self.ctx)
+	if crit then
+		audio.play("punch3", { gain = 0.8, gap = 0.05 })
+		shake_camera(0.18)
+		quest_event(self, "crit")
+	elseif not auto then
+		audio.play("click", { gain = 0.3, gap = 0.03 })
+		-- every 10th combo tap rings a little higher
+		if self.combo % 10 == 0 and self.combo <= P.COMBO_MAX then
+			audio.play("bell", { gain = 0.35, speed = 0.9 + self.combo / 40 })
+		end
+	end
+	if not auto then
+		quest_event(self, "train")
+	end
+	for _, o in ipairs(self.pet_objs or {}) do
+		o.hop = 1
+	end
+	refresh_stats()
+	if not self.ready_told and S.strength >= S.rival_strength then
+		self.ready_told = true
+		toast(i18n.t("ready_fight"))
+		audio.play("bell", { gain = 0.6 })
+	end
+	beacon(self)
+end
+
+local function toggle_auto(self)
+	if not S.auto_open then
+		return
+	end
+	S.auto = not S.auto
+	self.auto_t = 0
+	audio.play("click", { gain = 0.5 })
+	store(self)
+	beacon(self)
+end
+
+local function buy_gear(self)
+	local nxt = P.GEAR[S.gear + 1]
+	if not nxt then
+		toast(i18n.t("maxed"), true)
+		return
+	end
+	if S.coins < nxt.cost then
+		toast(i18n.t("no_coins", P.fmt(S.coins), P.fmt(nxt.cost)), true)
+		audio.play("lose", { gain = 0.35, gap = 0.3 })
+		return
+	end
+	S.coins = S.coins - nxt.cost
+	S.gear = S.gear + 1
+	refresh_stats()
+	store(self)
+	toast(i18n.t("bought", i18n.t("g" .. S.gear)))
+	quest_event(self, "gear")
+	audio.play("win", { gain = 0.55, gap = 0.1 })
+	shake_camera(0.15)
+	beacon(self)
+end
+
+local function buy_egg(self, e)
+	local egg = P.EGGS[e]
+	if not egg then
+		return
+	end
+	if S.coins < egg.cost then
+		toast(i18n.t("no_coins", P.fmt(S.coins), P.fmt(egg.cost)), true)
+		audio.play("lose", { gain = 0.35, gap = 0.3 })
+		return
+	end
+	S.coins = S.coins - egg.cost
+	local pet = P.hatch(e, self.force_hatch or self.rng:next())
+	S.pets[pet.id] = (S.pets[pet.id] or 0) + 1
+	self.save.eggs = (self.save.eggs or 0) + 1
+	refresh_stats()
+	store(self)
+	S.hatch = signal({ pet = pet.id, egg = e })
+	self.hatch_t = 0
+	quest_event(self, "egg")
+	audio.play("thud", { gain = 0.6 })
+	beacon(self)
+end
+
+local function close_hatch(self)
+	S.hatch = nil
+	refresh_pets(self)
+	beacon(self)
+end
+
+local function do_rebirth(self)
+	local cost = P.rebirth_cost(S.rebirths)
+	if S.strength < cost then
+		toast(i18n.t("rb_need", P.fmt(cost)), true)
+		audio.play("lose", { gain = 0.35, gap = 0.3 })
+		return
+	end
+	S.rebirths = S.rebirths + 1
+	S.strength = P.START_STRENGTH
+	S.panel = nil
+	refresh_stats()
+	self.ready_told = S.strength >= S.rival_strength
+	store(self)
+	S.banner = signal({ text = i18n.t("rb_done", P.rebirth_mult(S.rebirths)), dur = 1.8, big = true, t = 0 })
+	S.flash = signal({ a = 0.6 })
+	audio.play("win", { gain = 0.8 })
+	audio.play("cheer", { gain = 0.8, gap = 0.2 })
+	shake_camera(0.5)
+	R.jump(self.pups[1], self.ctx)
+	beacon(self)
+end
+
+-- ------------------------------------------------------------------ phases
+local function banner(text, sub, dur, big)
+	S.banner = signal({ text = text, sub = sub, dur = dur or 1.5, big = big, t = 0 })
+end
+
+local function start_clash(self)
+	self.clash = self.clash + 1
+	self.phase = "ready"
+	self.phase_t = 0
+	self.tap = nil
+	self.contact_t = nil
+	self.celebrated = false
+	self.loser = nil
+	self.winner = nil
+	self.ring_out = false
+	self.over = 0
+	self.result_t = 0
+	reset_positions(self)
+	S.phase = "ready"
+	S.clash = self.clash
+	S.result = nil
+	S.ring = nil
+	S.tap_tag = nil
+	S.impact = nil
+	S.cam.zoom = 1
+	S.cam.dist = 10.5
+	S.cam.tilt = 0
+	banner(i18n.t("clash", self.clash), i18n.t("ready"), C.READY_TIME + 0.2, true)
+	S.hint = i18n.t("hint_timing")
+	audio.play("round", { gain = 0.55 })
+	beacon(self)
+end
+
+local function start_match(self)
+	self.score = { 0, 0 }
+	self.clash = 0
+	self.match_no = (self.match_no or 0) + 1
+	self.match_coins = 0
+	S.score = self.score
+	S.result = nil
+	S.toast = nil
+	S.phase = "match"
+	S.panel = nil
+	self.ctx.power = 1
+	apply_rival(self)
+	start_clash(self)
+end
+
+local function flail(p, dir, spin_k)
+	local rb = bullet3d.rigid_body
+	for _, name in ipairs(R.PARTS) do
+		local b = p.body[name]
+		local av = rb.get_angular_velocity(b)
+		local spin = ((name == "torso") and 4.5 or 3) * spin_k
+		rb.set_angular_velocity(b, av + vmath.vector3(
+			(math.random() - 0.5) * 2.5,
+			(math.random() - 0.5) * 2,
+			-dir.x * spin + (math.random() - 0.5) * 3))
+	end
+end
+
+-- The hit lands on the chest: the top of the body is thrown harder than the
+-- legs, which are swept up, so the fighter tumbles head over heels instead
+-- of sliding away upright. {horizontal, lift} multipliers per part.
+local LAUNCH = {
+	head = { 1.25, 1.05 }, torso = { 1.0, 1.0 }, arm_l = { 1.1, 1.0 }, arm_r = { 1.1, 1.0 },
+	thigh_l = { 0.7, 1.3 }, thigh_r = { 0.7, 1.3 }, shin_l = { 0.5, 1.55 }, shin_r = { 0.5, 1.55 },
+}
+
+-- Launch a fighter backwards. The run-up momentum is replaced, not added to:
+-- otherwise his own 8.6 m/s run wins and he stumbles forward.
+local function launch(p, dir, speed, lift, spin_k)
+	local rb = bullet3d.rigid_body
+	R.knockout(p, nil, 5)
+	for _, name in ipairs(R.PARTS) do
+		local m = LAUNCH[name]
+		rb.set_linear_velocity(p.body[name], dir * (speed * m[1]) + vmath.vector3(0, lift * m[2], 0))
+	end
+	flail(p, dir, spin_k)
+end
+
+-- Both missed at equal power: they bounce off each other, nobody scores and
+-- the clash is replayed.
+local function double_bounce(self)
+	for i = 1, 2 do
+		local dir = vmath.vector3(i == 1 and -1 or 1, 0, 0)
+		launch(self.pups[i], dir, C.KNOCK_MIN * 0.75, C.KNOCK_LIFT * 0.8, 0.6)
+	end
+	local mid = (torso_pos(self.pups[1]) + torso_pos(self.pups[2])) * 0.5
+	sparks(self, mid + vmath.vector3(0, 0.2, 0), 0.9, 2)
+	shockwave(self, mid.x, 8, 2.2)
+	audio.play("punch2")
+	audio.play("whoosh", { gain = 0.6 })
+	-- both fly apart: pull back instead of punching in, so both stay in frame
+	S.cam.shake = 0.5
+	S.cam.zoom = is_portrait() and 1.15 or 1.05
+	S.cam.tilt = 1
+	S.flash = signal({ a = 0.3 })
+	boot("hitstop", { freeze = C.HITSTOP_MIN, factor = 0.35, time = 0.35 })
+	banner(i18n.t("draw"), i18n.t("draw_sub"), C.KO_HOLD, true)
+	self.last = "draw"
+	self.kmh = 0
+	self.draw = true
+end
+
+local function resolve(self)
+	local my_dt = self.tap and (self.tap - RUN_TIME) or K.NO_TAP
+	local v = K.decide(my_dt, self.ai_dt, S.power, S.rival_power)
+	self.my_tag, self.ai_tag = v.my_tag, v.ai_tag
+	S.hint = nil
+	S.ring = nil
+	self.phase = "ko"
+	self.phase_t = 0
+	S.phase = "ko"
+	self.pups[1].run_speed = 0
+	self.pups[2].run_speed = 0
+	self.draw = false
+
+	if v.winner == 0 then
+		double_bounce(self)
+		beacon(self)
+		return
+	end
+
+	local player_wins = v.winner == 1
+	local winner = self.pups[v.winner]
+	local loser = self.pups[3 - v.winner]
+	local dir = player_wins and vmath.vector3(1, 0, 0) or vmath.vector3(-1, 0, 0)
+	self.score[v.winner] = self.score[v.winner] + 1
+	S.score = self.score
+
+	local speed, lift = K.launch(v)
+	launch(loser, dir, speed, lift, 0.8 + 0.6 * v.k)
+	-- a close fight shoves the winner back as well; a one-sided one does not
+	winner.input.move = vmath.vector3()
+	winner.knock = -dir * C.RECOIL_MAX * (1 - v.k)
+
+	-- the hit: freeze frame, flash, sparks, shockwave, punch-in
+	local impact = torso_pos(loser) + vmath.vector3(0, 0.2, 0)
+	local k = v.k
+	sparks(self, impact, 1.0 + 0.5 * k + (v.super and 0.3 or 0), v.super and 5 or 3)
+	shockwave(self, impact.x, v.super and 12 or 8, 2 + 2.5 * k)
+	dust(self, vmath.vector3(impact.x, 0.1, 0), 4, 0.5)
+	audio.play("punch" .. (k > 0.66 and 3 or (k > 0.33 and 1 or 2)), { gain = 1 })
+	audio.play("ko", { gain = 0.7 + 0.3 * k })
+	audio.play("whoosh", { gain = 0.4 + 0.4 * k, gap = 0.1 })
+	audio.play("cheer", { gain = 0.6 + 0.3 * k, gap = 0.2 })
+	S.cam.shake = 0.55 + 0.45 * k
+	local portrait = is_portrait()
+	-- a one-punch launch flies far and high: pull back to keep it in frame
+	local over = v.over or 0
+	self.over = over
+	S.cam.zoom = (portrait and (0.64 - 0.12 * k) or (0.86 - 0.14 * k)) + 0.45 * over
+	S.cam.dist = portrait and 12.5 or 9.2
+	S.cam.tilt = 1
+	S.flash = signal({ a = 0.25 + 0.35 * k + (v.super and 0.2 or 0) })
+	local freeze = C.HITSTOP_MIN + (C.HITSTOP_MAX - C.HITSTOP_MIN) * math.min(1, k + (v.super and 0.35 or 0))
+	boot("hitstop", { freeze = freeze, factor = 0.3, time = 0.42 + 0.2 * k })
+
+	-- the number players remember: how hard the hit was
+	local kmh = math.floor(speed * 3.6 + 0.5)
+	local prev = S.best_kmh or 0
+	local record = player_wins and kmh > prev
+	if record then
+		S.best_kmh = kmh
+		self.save.best_kmh = kmh
+	end
+	-- the very first hit is always a record: do not shout about that one
+	S.impact = signal({ kmh = kmh, super = v.super, record = record and prev > 0, mine = player_wins, photo = v.photo })
+	self.kmh = kmh
+
+	-- say why: both timings, so a loss to a perfect rival reads as fair
+	local sub = i18n.t("you_vs", i18n.t(v.my_tag), i18n.t(v.ai_tag))
+	banner(player_wins and i18n.t("clash_win") or i18n.t("clash_lose"), sub, C.KO_HOLD, true)
+
+	if player_wins then
+		add_coins(self, P.clash_coins(S.rival) + (v.my_tag == "perfect" and P.perfect_coins(S.rival) or 0))
+	end
+	if v.my_tag == "perfect" then
+		quest_event(self, "perfect")
+	end
+	store(self)
+
+	self.loser = loser
+	self.winner = winner
+	self.last = player_wins and "win" or "lose"
+	if self.debug then
+		S.debug = string.format("ratio=%.2f k=%.2f over=%.2f speed=%.1f lift=%.1f freeze=%.2f", v.ratio, k, v.over or 0, speed, lift, freeze)
+	end
+	beacon(self)
+end
+
+-- The loser cleared the end curb: bonus for you, a groan if it was you.
+local function check_ring_out(self)
+	if self.ring_out or not self.loser then
+		return
+	end
+	if math.abs(torso_pos(self.loser).x) < C.RING_OUT_X then
+		return
+	end
+	self.ring_out = true
+	local mine = self.loser.index == 2
+	local coins = P.ringout_coins(S.rival)
+	if mine then
+		add_coins(self, coins)
+		self.save.ringouts = (self.save.ringouts or 0) + 1
+		quest_event(self, "ringout")
+		store(self)
+	end
+	S.ringout = signal({ mine = mine, coins = mine and coins or 0 })
+	audio.play("cheer", { gain = 1, gap = 0.05 })
+	audio.play("splat", { gain = 0.7 })
+	shake_camera(0.35)
+	beacon(self)
+end
+
+local function begin_run(self)
+	self.phase = "run"
+	self.phase_t = 0
+	self.tap = nil
+	self.contact_t = nil
+	self.my_tag = nil
+	self.ai_dt = self.force_ai or L.rival_tap(self.rival_def, self.rng:next())
+	S.tap_tag = nil
+	S.tap_until = 0
+	local p1, p2 = self.pups[1], self.pups[2]
+	p1.run_speed = C.RUN_SPEED
+	p2.run_speed = C.RUN_SPEED
+	S.phase = "run"
+	S.ring = {
+		t = 0,
+		start = math.max(0, RUN_TIME - RING_LEAD),
+		contact = RUN_TIME,
+		dur = RING_LEAD + RING_TAIL,
+	}
+	S.hint = i18n.t("run")
+	banner(i18n.t("go"), nil, 0.45, true)
+	audio.play("bell", { gain = 0.5 })
+	beacon(self)
+end
+
+-- Contact: shoulders meet. If you already tapped the hit lands now; if not,
+-- the clinch holds both bodies for C.LATE_GRACE so a late tap still counts.
+local function contact(self)
+	self.contact_t = self.phase_t
+	self.pups[1].run_speed = 0
+	self.pups[2].run_speed = 0
+	local mid = (torso_pos(self.pups[1]) + torso_pos(self.pups[2])) * 0.5
+	sparks(self, mid + vmath.vector3(0, 0.25, 0), 0.5, 1)
+	audio.play("thud", { gain = 0.6 })
+	shake_camera(0.1)
+	if self.tap then
+		resolve(self)
+	end
+end
+
+local function end_match(self)
+	self.phase = "result"
+	self.phase_t = 0
+	self.result_t = 0
+	local win = self.score[1] > self.score[2]
+	local title = win and i18n.t("match_win") or i18n.t("match_lose")
+	if win then
+		local beaten = self.rival_def
+		add_coins(self, P.match_coins(S.rival))
+		S.rival = S.rival + 1
+		self.save.wins = self.save.wins + 1
+		quest_event(self, "win")
+		self.save.best = math.max(self.save.best, S.rival - 1)
+		if beaten.slot == L.COUNT then
+			title = i18n.t("legend")
+		end
+	end
+	local str_line = i18n.t("str_cmp", P.fmt(S.strength), P.fmt(S.rival_strength))
+	refresh_stats()
+	store(self)
+	S.phase = "result"
+	S.result = signal({
+		win = win,
+		title = title,
+		sub = string.format("%d : %d", self.score[1], self.score[2]),
+		gain = self.match_coins,
+		-- win: who is next; loss: the strength gap and where to fix it
+		next = win and i18n.t("next_rival", i18n.t("r" .. L.slot(S.rival))) or str_line,
+		best = win and (S.best_kmh or 0) or nil,
+		advice = not win and i18n.t("need_train") or nil,
+	})
+	S.ring = nil
+	S.hint = nil
+	S.cam.zoom = 1
+	S.cam.dist = 10.5
+	S.cam.tilt = 0
+	audio.play(win and "win" or "lose")
+	audio.play("cheer", { gain = 0.7, gap = 0.4 })
+	shake_camera(0.4)
+	beacon(self)
+end
+
+-- ------------------------------------------------------------------ lifecycle
+local function setup(self)
+	self.ready = true
+	self.world = bullet3d.get_world()
+	bullet3d.world.set_gravity(self.world, vmath.vector3(0, -C.GRAVITY, 0))
+
+	local floor = bullet3d.get_collision_object("/street_co#co")
+	local bits = bullet3d.collision_object.get_collision_filter_group(floor)
+	self.ground_bits = bits
+
+	self.pups = {}
+	for i = 1, 2 do
+		local p = R.new(i, self.world, bits)
+		self.pups[i] = p
+		local c = C.COLORS[i]
+		for _, name in ipairs(R.PARTS) do
+			go.set(p.model[name], "tint", vmath.vector4(c[1], c[2], c[3], 1))
+		end
+		p.prev_speed = 0
+	end
+	self.ctx = { all = self.pups, crates = {}, events = {}, power = 1 }
+	self.rng = Rng.new(os.time() % 2147483646 + 1)
+
+	self.puffs = make_pool("#puff", 32)
+	self.sparks = make_pool("#spark", 10)
+	-- sparks glow: lit.fp mixes the "flash" colour over the shaded one, so
+	-- they read as light, not as a beige star in the shade
+	for _, id in ipairs(self.sparks.items) do
+		go.set(msg.url(nil, id, "model"), "flash", vmath.vector4(1, 0.93, 0.45, 0.9))
+	end
+
+	self.save = Save.load()
+	-- dev hooks: --config=bump.rival=8 / bump.coins=500 / bump.strength=1e6 /
+	-- bump.gear=5 / bump.rebirths=2 / bump.pets=fox,dragon
+	local d = self.save
+	d.rival = sys.get_config_int("bump.rival", d.rival)
+	d.coins = tonumber(sys.get_config_string("bump.coins", "")) or d.coins
+	d.strength = tonumber(sys.get_config_string("bump.strength", "")) or d.strength
+	d.gear = sys.get_config_int("bump.gear", d.gear)
+	d.rebirths = sys.get_config_int("bump.rebirths", d.rebirths)
+	local pets = sys.get_config_string("bump.pets", "")
+	if pets ~= "" then
+		d.pets = {}
+		for id in pets:gmatch("[%w_]+") do
+			if P.pet(id) then
+				d.pets[id] = (d.pets[id] or 0) + 1
+			end
+		end
+	end
+	S.coins = d.coins
+	S.rival = d.rival
+	S.strength = d.strength
+	S.gear = d.gear
+	S.rebirths = d.rebirths
+	S.pets = d.pets
+	S.quests = d.quests
+	S.auto = d.auto == 1
+	S.best_kmh = d.best_kmh
+	S.pops = {}
+	self.debug = sys.get_config_string("bump.debug", "") == "1"
+	-- smoke hooks: clashes needed per match / the rival's tap offset in seconds /
+	-- the egg roll (0..1)
+	S.wins = sys.get_config_int("bump.wins", S.wins)
+	local ai = sys.get_config_string("bump.ai", "")
+	self.force_ai = ai ~= "" and tonumber(ai) or nil
+	self.force_hatch = tonumber(sys.get_config_string("bump.hatch", ""))
+	self.debug_t = 0
+	self.save_t = 0
+	self.hatch_t = 0
+	go_lobby(self)
+	if self.debug then
+		S.cam.focus = vmath.vector3(-C.LANE, 1.3, 0)
+		S.cam.dist = 5.2
+	end
+	audio.play("music")
+	beacon(self)
+end
+
+function init(self)
+	msg.post(".", "acquire_input_focus")
+	S.lang = i18n.detect()
+	C.READY_TIME = sys.get_config_number("bump.ready", C.READY_TIME)
+	C.KO_HOLD = sys.get_config_number("bump.kohold", C.KO_HOLD)
+	self.ready = false
+	self.phase = "boot"
+	self.phase_t = 0
+	self.score = { 0, 0 }
+	self.match_no = 0
+	self.match_coins = 0
+	self.frame = 0
+	self.press_frame = -1
+end
+
+local function handle_events(self)
+	local events = self.ctx.events
+	for _, e in ipairs(events) do
+		if e.kind == "land" then
+			audio.play("thud", { gain = 0.5, speed = 0.9 + math.random() * 0.2 })
+			dust(self, e.pos, 3, 0.4)
+		elseif e.kind == "jump" then
+			audio.play("jump", { gain = 0.5 })
+		elseif e.kind == "getup" then
+			audio.play("land", { gain = 0.4 })
+		elseif e.kind == "hit" then
+			-- a training punch landing on the dummy
+			audio.play("punch" .. math.random(1, 3), { gain = 0.45, gap = 0.05, speed = 0.9 + math.random() * 0.25 })
+			sparks(self, e.pos, 0.45, 1)
+		elseif e.kind == "swing" then
+			audio.play("whoosh", { gain = 0.18, gap = 0.08, speed = 1.2 })
+		end
+	end
+	for i = #events, 1, -1 do
+		events[i] = nil
+	end
+end
+
+-- Limp bodies that stop suddenly make a thud and a puff of dust.
+local function impacts(self)
+	for i = 1, 2 do
+		local p = self.pups[i]
+		if p.state == "ko" or p.state == "getup" then
+			local v = bullet3d.rigid_body.get_linear_velocity(p.body.torso)
+			local speed = vmath.length(v)
+			if p.prev_speed - speed > 5.5 then
+				local pos = R.pos(p)
+				audio.play("thud", { gain = math.min(1, (p.prev_speed - speed) / 10), speed = 0.85 + math.random() * 0.2 })
+				dust(self, vmath.vector3(pos.x, math.max(pos.y - 0.4, 0.05), pos.z), 3, 0.45)
+				shake_camera(0.12)
+			end
+			p.prev_speed = speed
+		else
+			p.prev_speed = 0
+		end
+	end
+end
+
+local function step_pups(self, dt, move)
+	self.pups[1].input.move = move or vmath.vector3()
+	self.pups[2].input.move = move and -move or vmath.vector3()
+	R.step(self.pups[1], dt, self.ctx)
+	R.step(self.pups[2], dt, self.ctx)
+	impacts(self)
+	handle_events(self)
+end
+
+-- Gym: both stand their ground facing each other; punches shove the dummy
+-- a little and it walks back to its mark. It never gets dazed.
+local function step_lobby(self, dt)
+	for i = 1, 2 do
+		local p = self.pups[i]
+		local mv = vmath.vector3()
+		if p.home and p.state == "stand" then
+			local x = R.pos(p).x
+			if math.abs(x - p.home) > 0.2 then
+				mv = vmath.vector3(p.home > x and 1 or -1, 0, 0)
+			end
+		end
+		p.run_speed = 1.6
+		p.input.move = mv
+		p.input.face = vmath.vector3(i == 1 and 1 or -1, 0, 0)
+		R.step(p, dt, self.ctx)
+	end
+	self.pups[2].daze = 0
+	impacts(self)
+	handle_events(self)
+end
+
+local function debug_pose(self, dt)
+	self.debug_t = self.debug_t + dt
+	if self.debug_t <= 0.5 then
+		return
+	end
+	self.debug_t = 0
+	local p = self.pups[1]
+	local d = vmath.rotate(R.rot(p, "shin_l"), vmath.vector3(0, -1, 0))
+	local pitch = math.asin(clamp(vmath.dot(d, p.fwd or vmath.vector3(1, 0, 0)), -1, 1))
+	local tilt = math.acos(clamp(-d.y, -1, 1))
+	S.debug = string.format("state=%s gait=%.2f phase=%.2f y=%.2f knee=%.2f tilt=%.2f",
+		tostring(p.state), p.gait or -1, p.phase or -1, R.pos(p).y, pitch, tilt)
+end
+
+function fixed_update(self, dt)
+	if dt <= 0 then
+		return
+	end
+	if not self.ready then
+		setup(self)
+	end
+
+	audio.tick(dt)
+	self.phase_t = self.phase_t + dt
+
+	if self.phase == "title" then
+		if S.auto and S.auto_open and not S.hatch then
+			self.auto_t = (self.auto_t or 0) + dt
+			if self.auto_t >= 1 / P.AUTO_RATE then
+				self.auto_t = self.auto_t - 1 / P.AUTO_RATE
+				train(self, nil, nil, true)
+			end
+		end
+		step_lobby(self, dt)
+		if self.debug then
+			debug_pose(self, dt)
+		end
+		return
+	end
+
+	if self.phase == "result" then
+		self.result_t = (self.result_t or 0) + dt
+		step_pups(self, dt)
+		if self.debug then
+			debug_pose(self, dt)
+		end
+		return
+	end
+
+	if self.phase == "ready" then
+		step_pups(self, dt)
+		if self.phase_t >= C.READY_TIME then
+			begin_run(self)
+		end
+		return
+	end
+
+	if self.phase == "run" then
+		step_pups(self, dt, vmath.vector3(1, 0, 0))
+		S.ring.t = self.phase_t
+		if not self.contact_t then
+			if self.phase_t >= RUN_TIME or dist2d(torso_pos(self.pups[1]), torso_pos(self.pups[2])) <= C.CONTACT then
+				contact(self)
+			end
+		elseif self.phase_t - RUN_TIME > C.LATE_GRACE then
+			-- clinch over without a tap: a miss
+			resolve(self)
+		end
+		return
+	end
+
+	if self.phase == "ko" then
+		-- the winner celebrates once the hit has landed
+		if not self.celebrated and self.phase_t > 0.55 and self.winner and self.winner.state == "stand" then
+			self.celebrated = true
+			R.jump(self.winner, self.ctx)
+			audio.play("cheer", { gain = 0.5, gap = 0.3 })
+		end
+		step_pups(self, dt)
+		check_ring_out(self)
+		if self.phase_t >= C.KO_HOLD then
+			if self.draw then
+				-- replay the same clash number
+				self.clash = self.clash - 1
+				start_clash(self)
+			elseif self.score[1] >= S.wins or self.score[2] >= S.wins then
+				end_match(self)
+			else
+				start_clash(self)
+			end
+		end
+		return
+	end
+end
+
+local function update_camera(self)
+	if self.debug then
+		local tp = R.pos(self.pups[1], "torso")
+		S.cam.focus = vmath.vector3(tp.x, 1.35, tp.z)
+		S.cam.dist = 5.2
+		return
+	end
+	if self.phase == "title" then
+		return
+	end
+	local focus
+	if self.phase == "ko" and self.loser then
+		-- follow the flight. The landscape side camera sits straight out from
+		-- the focus, so past x = +-5.2 it would drive into the floodlight
+		-- towers at the corners; the portrait camera is offset and can follow
+		-- almost to the end of the floor.
+		local lim = is_portrait() and 8.5 or 5.2
+		local hp = R.pos(self.loser, "head")
+		local top = 2.0 + 1.5 * (self.over or 0)
+		focus = vmath.vector3(clamp(hp.x * 0.85, -lim, lim), math.max(0.8, math.min(top, hp.y)), clamp(hp.z * 0.5, -1.5, 1.5))
+	else
+		local a = R.pos(self.pups[1], "torso")
+		local b = R.pos(self.pups[2], "torso")
+		focus = vmath.vector3((a.x + b.x) * 0.5, 1.15, 0)
+	end
+	S.cam.focus = focus
+end
+
+function update(self, dt)
+	self.frame = self.frame + 1
+	if dt <= 0 then
+		return
+	end
+	if not self.ready then
+		return
+	end
+	update_camera(self)
+	update_pets(self, dt)
+	if S.hatch then
+		local before = self.hatch_t
+		self.hatch_t = self.hatch_t + dt
+		if before < 1.0 and self.hatch_t >= 1.0 then
+			local def = P.pet(S.hatch.pet)
+			audio.play("win", { gain = 0.7 })
+			if def.rarity ~= "common" then
+				audio.play("cheer", { gain = def.rarity == "epic" and 1 or 0.6 })
+			end
+		end
+	end
+	if (S.combo or 0) > 0 and socket.gettime() - (S.combo_at or 0) > P.COMBO_WINDOW then
+		S.combo = 0
+		self.combo = 0
+	end
+	-- training taps are saved in batches, not on every tap
+	self.save_t = (self.save_t or 0) + dt
+	if self.dirty and self.save_t > 2 then
+		store(self)
+	end
+	-- banner countdown for the HUD
+	if S.banner then
+		S.banner.t = S.banner.t + dt
+		if S.banner.t > (S.banner.dur or 1.5) then
+			S.banner = nil
+		end
+	end
+end
+
+local function pressed(action_id, action)
+	return action.pressed and (action_id == H.clash or action_id == H.tap)
+end
+
+-- Pointer position in canvas units (the HUD's virtual canvas).
+local function canvas_xy(action)
+	if not action.x then
+		return nil, nil
+	end
+	local w, h = window.get_size()
+	local vw, vh = view.virtual_size(w, h)
+	local x = action.x / sys.get_config_number("display.width", 1600) * vw
+	local y = action.y / sys.get_config_number("display.height", 900) * vh
+	return x, y
+end
+
+-- Which HUD button is under the pointer? The HUD publishes rects in canvas
+-- units (S.buttons); area rects (the open panel) are only for "outside" tests.
+local function button_at(action, area)
+	local x, y = canvas_xy(action)
+	if not x then
+		return nil
+	end
+	for name, b in pairs(S.buttons or {}) do
+		if b.shown and (b.area == true) == (area == true)
+			and math.abs(x - b.x) <= b.w / 2 and math.abs(y - b.y) <= b.h / 2 then
+			return name
+		end
+	end
+	return nil
+end
+
+local function press(name)
+	S.press = signal({ name = name })
+end
+
+-- The timing tap. During the clinch it lands the hit at once.
+local function timing_tap(self)
+	if self.tap then
+		return
+	end
+	self.tap = self.phase_t
+	local _, tag = K.timing(self.phase_t - RUN_TIME)
+	S.tap_tag = tag
+	S.tap_until = self.phase_t + 0.55
+	audio.play("click", { gain = 0.6, gap = 0.02 })
+	if self.contact_t then
+		resolve(self)
+	end
+end
+
+local function open_panel(self, name)
+	S.panel = name
+	audio.play("click", { gain = 0.5 })
+	beacon(self)
+end
+
+local function close_panel(self)
+	S.panel = nil
+	audio.play("click", { gain = 0.35 })
+	beacon(self)
+end
+
+-- A tap or click in the gym: egg window > open panel > lobby buttons > train.
+local function lobby_tap(self, action)
+	if S.hatch then
+		if self.hatch_t > 1.3 then
+			close_hatch(self)
+		end
+		return
+	end
+	local b = button_at(action)
+	if S.panel then
+		if b then
+			press(b)
+		end
+		if b == "close" or (not b and not button_at(action, true)) then
+			close_panel(self)
+		elseif b == "buy" then
+			buy_gear(self)
+		elseif b == "egg1" or b == "egg2" or b == "egg3" then
+			buy_egg(self, P.egg_window(S.coins) + tonumber(b:sub(4)) - 1)
+		elseif b == "q1" or b == "q2" or b == "q3" then
+			claim_quest(self, tonumber(b:sub(2)))
+		elseif b == "rb_do" then
+			do_rebirth(self)
+		end
+		return
+	end
+	if b then
+		press(b)
+		if b == "fight" then
+			start_match(self)
+		elseif b == "auto" then
+			toggle_auto(self)
+		elseif b == "shop" or b == "pets" or b == "rebirth" or b == "quests" then
+			open_panel(self, b)
+		end
+		return
+	end
+	train(self, canvas_xy(action))
+end
+
+function on_input(self, action_id, action)
+	if not action.pressed then
+		return
+	end
+	if not self.ready then
+		return
+	end
+	-- boot.script owns pause; the tap that resumes must not count as a hit
+	if S.paused or socket.gettime() - (S.resumed_at or 0) < 0.25 then
+		return
+	end
+	local lobby = self.phase == "title"
+
+	if action_id == H.restart or action_id == H.fight then
+		if lobby then
+			if S.hatch then
+				if self.hatch_t > 1.3 then
+					close_hatch(self)
+				end
+			else
+				start_match(self)
+			end
+		elseif self.phase == "run" and action_id == H.fight then
+			timing_tap(self)
+		elseif self.phase == "result" and self.result_t > 0.5 then
+			go_lobby(self)
+		end
+		return
+	end
+
+	if action_id == H.upgrade then
+		if lobby and not S.hatch then
+			buy_gear(self)
+		end
+		return
+	end
+
+	if action_id == H.auto then
+		if lobby then
+			toggle_auto(self)
+		end
+		return
+	end
+
+	if action_id == H.pause then
+		if lobby and S.hatch and self.hatch_t > 1.3 then
+			close_hatch(self)
+		elseif lobby and S.panel then
+			close_panel(self)
+		end
+		return
+	end
+
+	if action_id == H.space then
+		if lobby then
+			if S.hatch then
+				if self.hatch_t > 1.3 then
+					close_hatch(self)
+				end
+			elseif not S.panel then
+				train(self, nil, nil)
+			end
+		elseif self.phase == "run" then
+			timing_tap(self)
+		elseif self.phase == "result" and self.result_t > 0.5 then
+			go_lobby(self)
+		end
+		return
+	end
+
+	if not pressed(action_id, action) then
+		return
+	end
+	-- a phone tap arrives twice, as a touch and as an emulated mouse click
+	if self.press_frame == self.frame then
+		return
+	end
+	self.press_frame = self.frame
+
+	if lobby then
+		lobby_tap(self, action)
+	elseif self.phase == "run" then
+		timing_tap(self)
+	elseif self.phase == "result" then
+		if self.result_t > 0.5 then
+			go_lobby(self)
+		end
+	end
+end

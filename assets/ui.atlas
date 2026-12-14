@@ -1,0 +1,45 @@
+images {
+  image: "/assets/ui/panel.png"
+}
+images {
+  image: "/assets/ui/circle.png"
+}
+images {
+  image: "/assets/ui/ring.png"
+}
+images {
+  image: "/assets/ui/star.png"
+}
+images {
+  image: "/assets/ui/ic_bolt.png"
+}
+images {
+  image: "/assets/ui/ic_coin.png"
+}
+images {
+  image: "/assets/ui/ic_gear.png"
+}
+images {
+  image: "/assets/ui/ic_egg.png"
+}
+images {
+  image: "/assets/ui/ic_rebirth.png"
+}
+images {
+  image: "/assets/ui/ic_pet.png"
+}
+images {
+  image: "/assets/ui/ic_close.png"
+}
+images {
+  image: "/assets/ui/ic_quest.png"
+}
+images {
+  image: "/assets/ui/ic_fight.png"
+}
+images {
+  image: "/assets/ui/glow.png"
+}
+margin: 2
+extrude_borders: 2
+inner_padding: 0

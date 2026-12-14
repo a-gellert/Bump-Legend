@@ -1,0 +1,113 @@
+-- Loads the game collection through a proxy so it can be paused, frozen for
+-- a hit-stop and slowed down (knockout slow-motion) while the hud keeps
+-- running at full speed.
+--
+-- Pause: Esc / P during a match, or automatically when the tab loses focus.
+-- Any tap or click resumes; game.script ignores that tap (S.resumed_at).
+local S = require "game.state"
+
+local ACTIVE = { ready = true, run = true, ko = true }
+local H_PAUSE = hash("pause")
+local H_CLASH = hash("clash")
+local H_TAP = hash("tap")
+local H_SPACE = hash("space")
+
+local function apply(self)
+	local factor = 1
+	if self.paused or self.freeze_t > 0 then
+		factor = 0
+	elseif self.slow_t > 0 then
+		factor = self.slow_factor
+	end
+	factor = factor * self.speed
+	if factor ~= self.factor then
+		self.factor = factor
+		msg.post("#game", "set_time_step", { factor = factor, mode = 0 })
+	end
+end
+
+local function set_paused(self, on)
+	if on and not ACTIVE[S.phase] then
+		return
+	end
+	if on == self.paused then
+		return
+	end
+	self.paused = on
+	S.paused = on
+	if not on then
+		S.resumed_at = socket.gettime()
+	end
+	if html5 then
+		html5.run("window.__bump&&(window.__bump.paused=" .. tostring(on) .. ")")
+	end
+	apply(self)
+end
+
+function init(self)
+	msg.post(".", "acquire_input_focus")
+	msg.post("#game", "load")
+	self.slow_t = 0
+	self.slow_factor = 1
+	self.freeze_t = 0
+	self.paused = false
+	S.paused = false
+	-- test hook: --config=rr.speed=3 runs the whole game faster (smoke runs)
+	self.speed = sys.get_config_number("rr.speed", 1)
+	window.set_listener(function(self, event)
+		if event == window.WINDOW_EVENT_FOCUS_LOST then
+			set_paused(self, true)
+		end
+	end)
+end
+
+function update(self, dt)
+	-- the focus event does not always reach the engine in a browser: also
+	-- poll the page visibility (tab switch, phone app switch)
+	if html5 then
+		self.vis_t = (self.vis_t or 0) + dt
+		if self.vis_t >= 0.25 then
+			self.vis_t = 0
+			if html5.run("document.visibilityState") == "hidden" then
+				set_paused(self, true)
+			end
+		end
+	end
+	-- hit-stop first, then the slow motion runs its own clock
+	if self.freeze_t > 0 then
+		self.freeze_t = self.freeze_t - dt
+	elseif self.slow_t > 0 then
+		self.slow_t = self.slow_t - dt
+	end
+	apply(self)
+end
+
+function on_message(self, message_id, message, sender)
+	if message_id == hash("proxy_loaded") then
+		msg.post(sender, "enable")
+		self.factor = 1
+	elseif message_id == hash("slowmo") then
+		self.slow_factor = message.factor
+		self.slow_t = message.time
+		apply(self)
+	elseif message_id == hash("hitstop") then
+		-- freeze frame at the hit, then slow motion for the flight
+		self.freeze_t = message.freeze or 0
+		self.slow_factor = message.factor or 0.3
+		self.slow_t = message.time or 0.4
+		apply(self)
+	elseif message_id == hash("pause") then
+		set_paused(self, message.on)
+	end
+end
+
+function on_input(self, action_id, action)
+	if not action.pressed then
+		return
+	end
+	if action_id == H_PAUSE then
+		set_paused(self, not self.paused)
+	elseif self.paused and (action_id == H_CLASH or action_id == H_TAP or action_id == H_SPACE) then
+		set_paused(self, false)
+	end
+end
